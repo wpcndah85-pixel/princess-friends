@@ -242,6 +242,57 @@ const PRINCE_DEFAULT = {
   wedding: {suit:'tuxblack', pshoes:'shoeblack'},
   ball: {suit:'royalblue', pcrown:'pgold', cape:'capered', pshoes:'shoeblack'},
 };
+
+// 골라 만들기: a princess built from parts the child picks to look like their own drawing
+const MIR = g => g + `<g transform="translate(320 0) scale(-1 1)">${g}</g>`;
+const BANGS = h => P(h,'M78 140 C70 45 250 45 242 140 C215 100 190 108 175 85 C160 112 120 100 78 140Z');
+const LIPS = '#ff7b8e', SMILE = P(LIPS,'M130 198 Q160 210 190 198 Q180 230 160 230 Q140 230 130 198Z');
+const MAKE = {
+ hair: {
+  long: h => [P(h,'M160 68 C52 68 48 170 52 385 Q100 405 122 362 C96 262 92 172 160 150 C228 172 224 262 198 362 Q220 405 268 385 C272 170 268 68 160 68Z'), BANGS(h)],
+  twin: h => [MIR(P(h,'M92 108 C22 120 4 250 40 335 Q60 345 66 320 C58 260 72 210 100 170Z')), BANGS(h) + MIR(C(86,120,11,'#ff6f91'))],
+  bob: h => [P(h,'M160 64 C58 64 50 160 60 250 Q100 266 112 232 L208 232 Q220 266 260 250 C270 160 262 64 160 64Z'), P(h,'M80 135 C75 45 245 45 240 135 Q200 108 160 114 Q120 108 80 135Z')],
+  pony: h => [P(h,'M200 78 C300 40 330 170 285 300 Q268 310 262 290 C280 220 262 150 214 128Z'), BANGS(h) + C(208,82,12,'#ff6f91')],
+  curly: h => [[[160,70],[108,82],[212,82],[80,125],[240,125],[70,175],[250,175],[72,225],[248,225],[86,270],[234,270]].map(([x,y]) => C(x,y,36,h)).join(''),
+    [[100,108],[134,86],[176,84],[216,104]].map(([x,y]) => C(x,y,26,h)).join('')],
+ },
+ eyes: {
+  star: () => eye(127,155) + eye(193,155),
+  round: () => MIR('<circle cx="127" cy="155" r="17" fill="#4b4046"/><circle cx="133" cy="148" r="6" fill="#fff"/>'),
+  smile: () => MIR(N('M110 160 Q127 138 144 160')),
+  heart: () => HEART(127,152,13,'#ff6f91') + HEART(193,152,13,'#ff6f91'),
+  wink: () => eye(127,155) + N('M176 158 Q193 140 210 158'),
+ },
+ mouth: {
+  smile: () => SMILE,
+  tongue: () => SMILE + P('#ff9db3','M150 222 Q148 250 166 246 Q176 240 172 222Z'),
+  small: () => `<ellipse class="l f" cx="160" cy="210" rx="11" ry="13" fill="${LIPS}"/>`,
+  cat: () => N('M136 204 Q148 218 160 204 Q172 218 184 204'),
+ },
+ cheek: {
+  none: () => '',
+  pink: () => MIR('<ellipse cx="102" cy="192" rx="16" ry="10" fill="#ff9db3" opacity=".7"/>'),
+  freckle: () => MIR('<g fill="#c98a6a"><circle cx="96" cy="186" r="3"/><circle cx="108" cy="192" r="3"/><circle cx="96" cy="198" r="3"/></g>'),
+ },
+ deco: {
+  none: () => '',
+  heart: () => HEART(160,46,22,'#ff6f91'),
+  bow: () => BOW(214,80,18,'#ff6f91'),
+  flower: () => FLOWER(106,86,14,'#ffb3c6'),
+  star: () => STAR(210,78,24,'#ffd93d'),
+ },
+};
+const HAIR = ['#7b5137','#2b2326','#ffd66b','#f7b5c8','#9b7ad6','#8fd6c2','#e0445a'];
+const SKIN = ['#ffe8d8','#f5d0b0','#d9a57e','#a87454'];
+const CLOTH = ['#cdb8f0','#ffd66b','#ff9db3','#8fd6c2','#9fd0ff','#ffffff'];
+const MAKE_DEFAULT = {hair:'long', hc:HAIR[0], skin:SKIN[0], eyes:'star', mouth:'smile', cheek:'pink', deco:'none', dc:CLOTH[0]};
+const MAX_MADE = 6;
+const makeChar = (id, m) => { const [hb, hf] = MAKE.hair[m.hair](m.hc);
+  return {id, made:true, at:{head:[160,72],eyes:[160,155],neck:[160,240],feet:[160,398],hand:[262,208],hand2:[58,208]},
+    back: hb + P('#fff','M128 372 q-22 48 12 44 q24 0 18 -40 M164 376 q-6 44 22 40 q30 0 8 -44') + P(m.dc,'M135 240 L48 385 L268 385 L182 240Z'),
+    front: P(m.skin,'M132 250 Q85 265 58 205 Q95 235 140 228 M186 250 Q235 265 264 205 Q225 235 180 228')
+      + `<ellipse class="l f" cx="160" cy="150" rx="82" ry="84" fill="${m.skin}"/>`
+      + MAKE.cheek[m.cheek]() + MAKE.eyes[m.eyes]() + MAKE.mouth[m.mouth]() + hf + MAKE.deco[m.deco]()}; };
 const ITEMS = TABS.flatMap(([slot,,at,layer,box]) => Object.entries(ART[slot]).map(([id,art]) => ({id, slot, at, layer:layer, box, art})))
   .sort((a,b) => (b.slot==='veil') - (a.slot==='veil'));
 const thumb = i => `<svg viewBox="${i.box}" style="width:88%;height:88%;pointer-events:none"><style>.l{stroke:#4b4046;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}</style>${i.art}</svg>`;
@@ -256,6 +307,9 @@ const svgOf = (c,s) => {
 const KEY = 'drawing-friends-v1';
 let db = {me:'', friends:{}};
 try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+db.made = db.made || {};
+// made princesses go before the prince, who stays last
+for (const [id, m] of Object.entries(db.made)) CHARS.splice(CHARS.length - 1, 0, makeChar(id, {...MAKE_DEFAULT, ...m}));
 for (const c of CHARS) db.friends[c.id] = Object.assign({name:'',worn:{},fills:{},ink:[]}, db.friends[c.id]);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
 
@@ -318,7 +372,45 @@ function home(msg) {
   const grid = el('div', {className:'friends'}, ...CHARS.map(c => {
     const b = el('button', {onclick:() => meet(c)}); b.append(...stageOf(c).childNodes);
     b.append(el('b', {textContent:db.friends[c.id].name || '❓'})); return b; }));
+  if (Object.keys(db.made).length < MAX_MADE) grid.append(el('button', {onclick:() => make()},
+    el('span', {textContent:'➕', style:'flex:1;display:flex;align-items:center;font-size:clamp(50px,12vmin,110px)'}), el('b', {textContent:'새 친구 만들기'})));
+  // shortcut: columns are set once per visit, a rotation keeps the old grid until the next home()
+  const n = grid.children.length, cols = innerHeight > innerWidth ? (n <= 6 ? 2 : 3) : (n <= 5 ? n : Math.ceil(n / 2));
+  grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  grid.style.gridTemplateRows = `repeat(${Math.ceil(n / cols)},minmax(0,1fr))`;
   show(say(msg), grid);
+}
+
+function make(id) {
+  const m = {...MAKE_DEFAULT, ...db.made[id]};
+  const bubble = say(id ? '어디를 바꿔 볼까?' : '네가 그린 공주랑 닮게 만들어 보자!');
+  const draw = (mm, box) => { const c = makeChar('tmp', mm);
+    return `<svg viewBox="${box}" style="width:92%;height:92%;pointer-events:none"><style>.l{stroke:#4b4046;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}</style>${c.back}${c.front}</svg>`; };
+  let stage = el('div', {className:'stage', innerHTML:draw(m, '-30 -70 380 530')});
+  const tray = el('div', {className:'tray'}), tabs = el('div', {className:'tabs'});
+  const PICK = [['hair','💇 머리 모양',Object.keys(MAKE.hair)], ['hc','🎨 머리색',HAIR], ['eyes','👀 눈',Object.keys(MAKE.eyes)],
+    ['mouth','👄 입',Object.keys(MAKE.mouth)], ['cheek','😊 볼',Object.keys(MAKE.cheek)], ['skin','🖐 피부',SKIN],
+    ['dc','👗 옷 색',CLOTH], ['deco','🎀 머리 장식',Object.keys(MAKE.deco)]];
+  const fill = key => {
+    [...tabs.children].forEach(t => t.classList.toggle('on', t.value === key));
+    const box = key === 'hair' || key === 'dc' ? '0 20 320 420' : '50 30 220 230';
+    tray.replaceChildren(...PICK.find(p => p[0] === key)[2].map(v => {
+      const b = el('button', {innerHTML:draw({...m, [key]:v}, box), ariaLabel:key + ' ' + v});
+      b.classList.toggle('on', m[key] === v);
+      b.onclick = () => { m[key] = v; const next = el('div', {className:'stage', innerHTML:draw(m, '-30 -70 380 530')}); stage.replaceWith(next); stage = next; fill(key);
+        bubble.textContent = pick(['오, 좋아!','이거 닮았다!','예쁘다!','히히, 이거 좋아.']); speak(bubble.textContent); };
+      return b; }));
+  };
+  PICK.forEach(([key, label]) => tabs.append(el('button', {textContent:label, value:key, onclick:() => fill(key)})));
+  fill('hair');
+  const done = () => {
+    if (id) { db.made[id] = m; db.friends[id].fills = {}; CHARS[CHARS.findIndex(c => c.id === id)] = makeChar(id, m); save(); return menu(CHARS.find(c => c.id === id), '짠! 나 달라졌지?'); }
+    const nid = 'my' + Date.now(), c = makeChar(nid, m);
+    db.made[nid] = m; db.friends[nid] = {name:'', worn:{}, fills:{}, ink:[]}; CHARS.splice(CHARS.length - 1, 0, c); save();
+    meet(c);
+  };
+  show(bubble, stage, tabs, tray, el('div', {className:'row'},
+    btn('🏠', () => home('누구랑 놀래?')), btn('✔ 다 만들었어', done)));
 }
 
 function meet(c) {
@@ -388,7 +480,7 @@ function dress(c, msg) {
   show(bubble, wrap, tabs, tray, el('div', {className:'row'},
     btn('🏠', () => home('누구랑 놀래?')), btn('🎨 색칠', () => color(c)),
     isPrince ? btn('👸 공주님', () => meet(princess())) : btn('🤴 왕자님', () => meet(CHARS.find(x => x.id === 'prince'))),
-    btn('🎠 놀이', () => menu(isPrince ? princess() : c))));
+    btn('🎠 놀이', () => menu(isPrince ? princess() : c)), ...(c.made ? [btn('✏️ 얼굴', () => make(c.id))] : [])));
 }
 
 // [MIDI note, beats]; both tunes are public domain (Wagner bridal chorus, Strauss Blue Danube)
@@ -586,6 +678,7 @@ function photo(svg, name) {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
 }
 
+console.assert(Object.keys(MAKE).every(k => Object.values(MAKE[k]).every(f => typeof (k === 'hair' ? f('#000')[1] : f()) === 'string')), '부품 오류');
 console.assert(call('지우') === '지우야' && call('하준') === '하준아' && its('솜사탕') === '솜사탕이구나', '조사 처리 오류');
 if (db.me) home(`${call(db.me)} 안녕! 누구랑 놀래?`); else egg();
 </script>
