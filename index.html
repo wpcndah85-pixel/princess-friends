@@ -36,15 +36,15 @@ button.on{border-color:#ff6f91;background:#ffe3ea}
 .npc{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite}
 .wedding .npc{animation-name:watch;animation-duration:3.4s}
 .twinkle{animation:twinkle 2s ease-in-out infinite}
-@keyframes sway{0%,100%{rotate:-5deg}50%{rotate:5deg}}
-@keyframes watch{0%,100%{rotate:-2deg;translate:0 0}50%{rotate:2.5deg;translate:0 -5px}}
-@keyframes breathe{50%{translate:0 -1.5%}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes watch{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2.5deg)}}
+@keyframes breathe{50%{transform:translateY(-1.5%)}}
 @keyframes twinkle{50%{opacity:.35}}
-@keyframes hop{50%{translate:0 -14%}}
+@keyframes hop{50%{transform:translateY(-14%)}}
 @keyframes spin{to{transform:rotateY(360deg)}}
 .fly{position:absolute;z-index:2;top:-60px;font-size:40px;pointer-events:none;animation:fall 3s linear forwards}
-@keyframes fall{to{top:105%;rotate:240deg}}
-@media (prefers-reduced-motion:reduce){.who,.npc,.twinkle,.fly{animation:none!important}}
+@keyframes fall{to{top:105%;transform:rotate(240deg)}}
+@media (prefers-reduced-motion:reduce){.who,.npc,.twinkle{animation:none!important}}
 .menu{flex:1;min-height:0;width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:10px}
 @media (orientation:portrait){.menu{grid-template-columns:repeat(2,1fr)}}
 .menu button{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:clamp(17px,3vmin,28px);word-break:keep-all}
@@ -58,7 +58,7 @@ button.on{border-color:#ff6f91;background:#ffe3ea}
 .friends b{font-size:clamp(17px,3vmin,26px)}
 input{font:inherit;font-size:28px;text-align:center;border:3px solid #ffb6c6;border-radius:22px;padding:12px;width:min(420px,90%);background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
 .egg{font-size:min(48vmin,300px);border:0;background:none;animation:wob 1.6s infinite}
-@keyframes wob{0%,60%,100%{rotate:0deg}70%{rotate:-9deg}80%{rotate:9deg}90%{rotate:-5deg}}
+@keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}90%{transform:rotate(-5deg)}}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%}
 @media (prefers-reduced-motion:reduce){.egg{animation:none}}
 </style>
@@ -363,7 +363,7 @@ function dress(c, msg) {
       if (e.pointerType === 'mouse') return;
       const y0 = e.clientY; let ghost = null;
       const move = ev => {
-        if (!ghost && y0 - ev.clientY > 24) { ghost = el('div', {innerHTML:thumb(i), style:'position:fixed;width:110px;height:110px;pointer-events:none;translate:-50% -50%;z-index:9'}); document.body.append(ghost); }
+        if (!ghost && y0 - ev.clientY > 24) { ghost = el('div', {innerHTML:thumb(i), style:'position:fixed;width:110px;height:110px;pointer-events:none;transform:translate(-50%,-50%);z-index:9'}); document.body.append(ghost); }
         if (ghost) { ghost.style.left = ev.clientX+'px'; ghost.style.top = ev.clientY+'px'; }
       };
       const end = ev => {
@@ -521,7 +521,7 @@ function play(c, kind) {
   const rain = chars => { for (let n = 0; n < 24; n++) {
     const f = el('span', {className:'fly', textContent:pick(chars)});
     f.style.left = Math.random()*95 + '%'; f.style.animationDelay = Math.random()*1.2 + 's';
-    f.onanimationend = () => f.remove(); scene.append(f); } };
+    f.onanimationend = () => f.remove(); setTimeout(() => f.remove(), 5000); scene.append(f); } };
   const move = cls => whos.forEach(w => { w.classList.remove('hop','spin'); if (cls) w.classList.add(cls); });
   const bubble = say(sc.hello(db.friends[c.id].name || '공주님', mname));
   const act = ([label, kind, chars, line]) => btn(label, () => {
