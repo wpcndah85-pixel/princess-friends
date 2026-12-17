@@ -59,6 +59,11 @@ button.on{border-color:#ff6f91;background:#ffe3ea}
 input{font:inherit;font-size:28px;text-align:center;border:3px solid #ffb6c6;border-radius:22px;padding:12px;width:min(420px,90%);background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
 .egg{font-size:min(48vmin,300px);border:0;background:none;animation:wob 1.6s infinite}
 @keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}90%{transform:rotate(-5deg)}}
+.sets{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:720px;display:flex;flex-direction:column;gap:8px;padding:2px}
+.set{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 2px 0 #eee3d0}
+.set b{flex:1;font-size:clamp(17px,3vmin,22px);word-break:keep-all}
+.set svg{width:46px;height:64px;flex:none}
+.set button,.hold{padding:8px 14px;font-weight:700;font-size:clamp(15px,2.6vmin,19px)}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%}
 @media (prefers-reduced-motion:reduce){.egg{animation:none}}
 </style>
@@ -378,7 +383,39 @@ function home(msg) {
   const n = grid.children.length, cols = innerHeight > innerWidth ? (n <= 6 ? 2 : 3) : (n <= 5 ? n : Math.ceil(n / 2));
   grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
   grid.style.gridTemplateRows = `repeat(${Math.ceil(n / cols)},minmax(0,1fr))`;
-  show(say(msg), grid);
+  show(say(msg), grid, el('div', {className:'row'}, hold('⚙️ 부모님', () => settings())));
+}
+
+// opens only after a 3-second press, so a child tapping around never lands in settings
+function hold(text, fn) {
+  let t;
+  const b = el('button', {textContent:text, className:'hold', onclick:() => { b.textContent = '⚙️ 3초 꾹 눌러 주세요'; }});
+  b.onpointerdown = () => { clearTimeout(t); t = setTimeout(fn, 3000); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
+  b.oncontextmenu = e => e.preventDefault();
+  return b;
+}
+
+function sure(msg, yes) {
+  show(el('div', {className:'mid'}, say(msg), el('div', {className:'row'},
+    btn('🗑 네, 지워요', yes), btn('아니요', () => settings()))));
+}
+
+function settings(msg = '부모님 설정이에요.') {
+  const set = (label, pic, ...btns) => el('div', {className:'set'}, ...(pic ? [el('div', {innerHTML:pic})] : []), el('b', {textContent:label}), ...btns);
+  const rename = (q, put) => ask(q, '✏️', v => { put(v); save(); settings('이름을 바꿨어요.'); });
+  const small = (t, fn) => btn(t, fn, '');
+  show(say(msg), el('div', {className:'sets'},
+    set(`🧒 아이 이름: ${db.me}`, '', small('✏️ 이름', () => rename('아이 이름을 써 주세요.', v => db.me = v))),
+    ...CHARS.map(c => { const s = db.friends[c.id];
+      return set(s.name || '이름 없음', svgOf(c, s),
+        small('✏️ 이름', () => rename('새 이름을 써 주세요.', v => s.name = v)),
+        ...(c.made ? [small('🗑 지우기', () => sure(`${s.name || '이 친구'}${jong(s.name || '이 친구') ? '을' : '를'} 지울까요? 되돌릴 수 없어요.`, () => {
+          delete db.made[c.id]; delete db.friends[c.id]; if (db.last === c.id) delete db.last;
+          CHARS.splice(CHARS.indexOf(c), 1); save(); settings('친구를 지웠어요.'); }))] : [])); }),
+    set('🔄 처음부터 다시 (이름, 옷, 색칠, 만든 친구 모두)', '', small('🗑 모두 지우기', () => sure('정말 모두 지울까요? 되돌릴 수 없어요.', () => {
+      localStorage.removeItem(KEY); location.reload(); })))),
+    el('div', {className:'row'}, btn('🏠 나가기', () => home('누구랑 놀래?'))));
 }
 
 function make(id) {
