@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>내 공주 성</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:linear-gradient(#ffeef5,#f3e8ff);color:#6b4a5a;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.l{stroke:#6b4a5a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;border:3px solid #ffcadb;background:#fff;border-radius:22px;min-width:56px;min-height:56px;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #f6b7cc}
+button:active{transform:scale(.95)}
+button.on{border-color:#ff6f9a;background:#ffe3ec}
+.big{font-size:clamp(18px,3.2vmin,26px);font-weight:700;padding:10px 20px}
+.say{background:#fff;border:3px solid #ffd6e4;border-radius:26px;padding:10px 20px;font-size:clamp(19px,3.8vmin,30px);font-weight:700;text-align:center;line-height:1.4;max-width:700px;word-break:keep-all}
+.stage,.room{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
+.stage>svg{height:100%;max-width:100%}
+.room>svg{width:100%;height:100%;filter:drop-shadow(0 4px 0 #f1b3c8)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%}
+.tray,.tabs{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px 2px 5px;flex:none}
+.tray button{flex:none;width:clamp(70px,11vmin,104px);height:clamp(70px,11vmin,104px);font-size:clamp(28px,5vmin,44px);display:flex;align-items:center;justify-content:center;padding:0;touch-action:pan-x}
+.tray svg{width:90%;height:90%;pointer-events:none}
+.tabs button{flex:none;min-height:46px;padding:6px 14px;font-weight:700;font-size:clamp(15px,2.3vmin,20px)}
+.house{flex:none;margin-block:auto;width:min(100%,calc((100vh - 175px)*1.02));width:min(100%,calc((100dvh - 175px)*1.02));display:flex;flex-direction:column}
+.house>svg{display:block;width:100%;margin-bottom:-2px}
+.floors{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px,1vw,10px);padding:clamp(5px,1.2vw,12px);background:#fff;border:4px solid #f7a8c4;border-top:0;border-radius:0 0 20px 20px;box-shadow:0 5px 0 #f1b3c8}
+.cell{position:relative;aspect-ratio:4/3;min-width:0;min-height:0;padding:0;border:3px solid #ffd1e0;border-radius:12px;overflow:hidden;box-shadow:none}
+.cell svg{display:block;width:100%;height:100%}
+.cell b{position:absolute;left:4px;top:4px;background:#fff;border-radius:12px;padding:1px 8px;font-size:clamp(11px,2.1vmin,18px);white-space:nowrap;box-shadow:0 1px 0 #f6b7cc}
+.plus{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.6);font-weight:700;font-size:clamp(11px,2.3vmin,20px)}
+.plus span{font-size:clamp(22px,6vmin,54px);line-height:1.1}
+.menu{flex:1;min-height:0;width:100%;max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:clamp(18px,3.2vmin,28px);word-break:keep-all;min-height:0}
+.menu span{font-size:clamp(50px,13vmin,120px);line-height:1}
+.tool{padding:4px 10px;min-height:46px;min-width:46px;font-weight:700;font-size:clamp(14px,2.4vmin,19px)}
+.sw{width:clamp(34px,6vmin,46px);height:clamp(34px,6vmin,46px);min-width:0;min-height:0;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #f1c4d4}
+.sw.on{box-shadow:0 0 0 4px #6b4a5a}
+.drawbox{position:relative;background:#fff;border-radius:22px;border:3px solid #ffd6e4;overflow:hidden}
+.drawbox>*{position:absolute;inset:0;width:100%;height:100%}
+.drawbox canvas{touch-action:none}
+input{font:inherit;font-size:28px;text-align:center;border:3px solid #ffb6c6;border-radius:22px;padding:12px;width:min(420px,90%);background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
+.egg{font-size:min(48vmin,300px);border:0;background:none;box-shadow:none;animation:wob 1.6s infinite}
+@keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}90%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.egg{animation:none}}
+.sets{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:720px;display:flex;flex-direction:column;gap:8px;padding:2px}
+.set{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 2px 0 #f6b7cc}
+.set b{flex:1;font-size:clamp(17px,3vmin,22px);word-break:keep-all}
+.set svg{width:46px;height:64px;flex:none}
+.set button,.hold{padding:8px 14px;font-weight:700;font-size:clamp(15px,2.6vmin,19px)}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%}
+</style>
+<main id="app"></main>
+<script>
+// ---------- drawing helpers (class "l" = outlined) ----------
+const rg = n => [...Array(n).keys()];
+const P = (f,d,x='') => `<path class="l" fill="${f}" ${x} d="${d}"/>`;
+const P0 = (f,d) => `<path fill="${f}" d="${d}"/>`;
+const N = d => `<path class="l" fill="none" d="${d}"/>`;
+const S = (d,c,w=4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const C = (x,y,r,f) => `<circle class="l" fill="${f}" cx="${x}" cy="${y}" r="${r}"/>`;
+const D = (x,y,r,f,o=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" opacity="${o}"/>`;
+const R = (x,y,w,h,rx,f,l=1) => `<rect ${l ? 'class="l"' : ''} x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const E = (x,y,rx,ry,f,l=1) => `<ellipse ${l ? 'class="l" ' : ''}fill="${f}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+const HEART = (x,y,s,f,cls='l') => `<path class="${cls}" fill="${f}" d="M${x} ${y+s} C${x-2*s} ${y-.2*s} ${x-s} ${y-1.5*s} ${x} ${y-.3*s} C${x+s} ${y-1.5*s} ${x+2*s} ${y-.2*s} ${x} ${y+s}Z"/>`;
+const STAR = (x,y,r,f) => P(f, 'M' + rg(10).map(i => { const a = i*Math.PI/5 - Math.PI/2, d = i%2 ? r*.45 : r; return (x+Math.cos(a)*d).toFixed(1)+' '+(y+Math.sin(a)*d).toFixed(1); }).join(' L') + 'Z');
+const BOW = (x,y,s,f) => P(f, `M${x} ${y} L${x-1.6*s} ${y-s} L${x-1.6*s} ${y+s}Z M${x} ${y} L${x+1.6*s} ${y-s} L${x+1.6*s} ${y+s}Z`) + C(x,y,s*.5,f);
+const FLOWER = (x,y,s,f,mid='#ffd93d') => [0,72,144,216,288].map(a => `<ellipse class="l" rx="${.62*s}" ry="${.9*s}" fill="${f}" transform="translate(${x} ${y}) rotate(${a}) translate(0 ${-s})"/>`).join('') + C(x,y,.65*s,mid);
+const FLIP = (g,w) => g + `<g transform="translate(${w} 0) scale(-1 1)">${g}</g>`;
+const DROP = (x,y,f) => P0(f, `M${x} ${y} q7 11 0 16 q-7 -5 0 -16Z`);
+const GOLD = '#f2c94c', PINK = '#ff9fbe', LPINK = '#ffd1e0', LAV = '#d6c2ff', LLAV = '#efe6ff', MINT = '#c9ecdf', LMINT = '#e8f8f2';
+
+// ---------- room decorations: each drawn in its own box, placed by SLOT [x, y, w, h] ----------
+const SLOT = {wall:[0,0,800,400], floor:[0,400,800,200], rug:[250,470,300,100], chand:[330,-12,140,120], window:[330,115,140,170],
+  curtain:[300,95,200,220], frame:[565,100,90,80], wardrobe:[20,150,150,290], mirror:[195,190,110,130], vanity:[180,320,140,125],
+  chair:[215,380,80,100], bed:[545,270,245,200], sofa:[15,455,190,125], pet:[640,500,130,95]};
+const panel = (f,line) => R(0,297,800,103,0,f,0) + rg(8).map(i => `<rect x="${i*100+12}" y="312" width="76" height="70" rx="8" fill="none" stroke="${line}" stroke-width="4"/>`).join('')
+  + R(-4,284,808,14,4,'#fff') + R(-4,-4,808,18,0,'#fff');
+const floorTop = R(-4,0,808,12,0,'#fff');
+const drape = (f,line,tie) => P(f,'M0 18 H62 Q54 90 66 125 Q44 165 42 222 H0Z') + S('M20 30 Q16 120 22 210 M40 30 Q36 100 46 130', line, 3) + BOW(60,125,9,tie);
+const wave = (f,n,w,h) => P(f, `M-8 0 H208 V${h} ` + rg(n).map(() => `q${-w/2} ${h*.7} ${-w} 0`).join(' ') + 'Z');
+const BAG = f => N('M-24 12 C-30 -40 30 -40 24 12')+P(f,'M-48 8 L48 8 L58 88 Q0 104 -58 88Z');
+const DECO = {
+ wall: [
+  R(0,0,800,300,0,'#ffd9e4',0) + rg(13).map(i => R(i*64+19,0,26,290,0,'#ffc6d7',0)).join('') + panel('#fff4f8','#f6bfd0'),
+  R(0,0,800,300,0,'#efe4ff',0) + rg(4).map(y => rg(11).map(x => HEART(x*80+20+(y%2)*40, y*72+40, 8, '#d9c6fb', '')).join('')).join('') + panel('#faf6ff','#d9c6fb'),
+  R(0,0,800,300,0,'#ddf4ec',0) + rg(7).map(y => rg(11).map(x => P0('#c6eadc', `M${x*80+(y%2)*40} ${y*50-25} l40 25 l-40 25 l-40 -25Z`)).join('')).join('') + panel('#fffaf1','#bfe5d6'),
+ ],
+ floor: [
+  R(0,0,800,200,0,'#f2cda3',0) + rg(5).map(k => S(`M0 ${k*40} H800`,'#ddb07f',3) + rg(5).map(i => S(`M${i*160+(k%2)*80+40} ${k*40} v40`,'#ddb07f',3)).join('')).join('') + floorTop,
+  rg(4).map(y => rg(10).map(x => R(x*80,y*50,80,50,0,(x+y)%2 ? '#ffd6e4' : '#fff',0)).join('')).join('') + floorTop,
+  R(0,0,800,200,0,'#dccdf7',0) + rg(5).map(y => rg(16).map(x => D(x*50+25+(y%2)*25, y*40+30, 5, '#c9b5f0')).join('')).join('') + floorTop,
+ ],
+ rug: [
+  E(150,50,150,48,PINK) + E(150,50,124,36,LPINK) + HEART(150,48,12,'#fff') + HEART(95,50,7,'#fff') + HEART(205,50,7,'#fff'),
+  rg(16).map(i => { const a = i*Math.PI/8; return C((150+138*Math.cos(a)).toFixed(1), (50+44*Math.sin(a)).toFixed(1), 13, '#c9b3f5'); }).join('') + E(150,50,138,44,'#c9b3f5',0) + E(150,50,112,32,LLAV) + FLOWER(150,50,13,'#fff','#ffd93d'),
+  rg(13).map(i => S(`M${30+i*20} 12 v-10 M${30+i*20} 88 v10`,'#7cc4ad',3)).join('') + R(20,12,260,76,10,'#8fd6c2') + rg(4).map(i => R(40+i*60,12,24,76,0,'#fff',0)).join('') + N('M20 12 H280 M20 88 H280'),
+ ],
+ chand: [
+  S('M70 0 V40','#d9a520',4) + S('M16 62 Q70 98 124 62','#d9a520',6) + S('M40 54 Q70 76 100 54','#d9a520',5) + E(70,62,12,16,GOLD)
+   + [[16,44],[40,36],[70,28],[100,36],[124,44]].map(([x,y]) => R(x-5,y,10,16,2,'#fff8e1') + E(x,y-6,5,8,'#ffb627',0)).join('')
+   + [28,48,70,92,112].map((x,i) => DROP(x, 78+(i%2)*8, '#bfe6ff')).join(''),
+  S('M70 0 V30','#e9a6c0',4) + P(LPINK,'M50 30 H90 L80 42 H60Z') + E(70,48,42,10,LPINK) + E(70,74,58,12,LPINK)
+   + rg(7).map(i => DROP(34+i*12, 56, '#ffe3ef')).join('') + rg(9).map(i => DROP(18+i*13, 84, '#ffe3ef')).join('') + D(70,96,9,'#fff6b5'),
+  S('M70 0 V44','#b79be8',4) + D(70,86,34,'#fff6b5',.4) + C(70,76,11,'#fff6b5')
+   + P('#ffb3cb','M28 58 Q70 12 112 58 Q102 76 92 64 Q82 80 70 66 Q58 80 48 64 Q38 76 28 58Z') + FLOWER(70,40,8,'#fff'),
+ ],
+ window: [
+  P('#fff','M0 170 V62 A70 70 0 0 1 140 62 V170Z') + P0('#bfe6ff','M12 160 V64 A58 58 0 0 1 128 64 V160Z')
+   + E(48,70,18,10,'#fff',0) + E(64,64,14,10,'#fff',0) + E(100,118,16,8,'#fff',0) + S('M70 8 V160 M12 100 H128','#fff',6) + R(-8,158,156,14,4,'#fff'),
+  C(70,80,70,'#fff') + D(70,80,58,'#5b4ea8') + P0('#ffe680','M88 46 a28 28 0 1 0 16 44 a22 22 0 1 1 -16 -44Z')
+   + [[40,58],[52,110],[100,120],[34,90]].map(([x,y]) => STAR(x,y,6,'#fff6b5')).join('') + S('M70 22 V138 M12 80 H128','#fff',5) + R(-8,148,156,14,4,'#fff'),
+  R(4,6,132,136,8,'#fff') + R(14,16,52,116,4,'#bfe6ff',0) + R(74,16,52,116,4,'#bfe6ff',0) + D(100,48,14,'#ffe680') + E(36,90,16,8,'#fff',0)
+   + R(-4,140,148,28,6,'#ffb3cb') + [14,42,70,98,126].map((x,i) => FLOWER(x,140,7,['#ff6f9a','#fff','#b79be8','#fff','#ff6f9a'][i])).join(''),
+ ],
+ curtain: [
+  S('M-12 6 H212','#d9a520',6) + FLIP(drape(PINK,'#f28aae','#fff'),200) + P(LPINK,'M-8 0 H208 V28 Q183 48 158 28 Q133 48 108 28 Q83 48 58 28 Q33 48 8 28 Q0 36 -8 28Z'),
+  S('M-12 6 H212','#b79be8',6) + FLIP(drape(LAV,'#b79be8',LLAV),200) + R(-8,0,216,30,6,'#c3a8f5') + rg(11).map(i => C(-4+i*20.8,34,5,'#fff')).join(''),
+  S('M-12 6 H212','#fff',6) + FLIP(drape('#fffdfd','#f1d6e0',PINK),200) + wave('#fff',14,15.4,22) + rg(13).map(i => D(5+i*16,10,3,LPINK)).join(''),
+ ],
+ frame: [
+  R(0,0,90,80,6,GOLD) + R(10,10,70,60,3,'#fff6e8') + HEART(45,40,14,'#ff6f9a'),
+  R(0,0,90,80,10,'#fff') + R(10,10,70,60,3,'#bfe6ff') + P('#a8e6a1','M10 70 V52 Q30 34 50 52 Q65 40 80 50 V70Z') + D(62,26,8,'#ffe680'),
+  E(45,40,45,40,PINK) + E(45,40,34,29,'#fff') + C(45,44,15,'#ffe1b8') + P('#ffe1b8','M33 36 L34 22 L43 32Z M57 36 L56 22 L47 32Z') + D(40,43,2.5,'#6b4a5a') + D(50,43,2.5,'#6b4a5a') + D(45,49,2,'#ff6f9a'),
+ ],
+ wardrobe: [
+  P('#fff','M8 42 Q75 -12 142 42Z') + HEART(75,24,10,'#ff6f9a') + R(8,40,134,236,10,'#fff') + R(18,52,54,200,8,LPINK) + R(78,52,54,200,8,LPINK)
+   + [45,105].map(x => rg(5).map(k => P0('#ffb3cb', `M${x} ${70+k*38} l12 12 l-12 12 l-12 -12Z`)).join('')).join('') + C(66,152,5,'#ff6f9a') + C(84,152,5,'#ff6f9a')
+   + R(14,274,20,14,3,'#fff') + R(116,274,20,14,3,'#fff'),
+  P('#e3d4ff','M8 288 V62 Q75 -8 142 62 V288Z') + P(LLAV,'M18 230 V70 Q46 38 70 52 V230Z') + P(LLAV,'M80 230 V52 Q104 38 132 70 V230Z')
+   + STAR(62,140,8,GOLD) + STAR(88,140,8,GOLD) + R(18,240,114,38,8,LLAV) + C(75,259,5,GOLD) + STAR(75,26,10,GOLD),
+  R(0,10,150,18,6,'#fff') + R(8,26,134,252,8,MINT) + R(18,36,56,206,6,LMINT) + E(46,112,18,50,'#dff3ff') + C(68,140,4,'#fff')
+   + rg(4).map(k => R(80,36+k*52,52,46,6,LMINT) + C(106,59+k*52,5,'#fff')).join('') + R(14,276,18,12,3,'#fff') + R(118,276,18,12,3,'#fff'),
+ ],
+ mirror: [
+  R(0,8,110,112,12,'#fff') + R(14,22,82,84,6,'#dcefff') + S('M30 84 L60 40 M46 92 L74 52','#fff',5)
+   + [...rg(5).map(i => [15+i*20,8]), ...rg(4).map(i => [0,30+i*23]), ...rg(4).map(i => [110,30+i*23])].map(([x,y]) => C(x,y,7,'#fff6b5')).join(''),
+  HEART(55,64,30,PINK) + HEART(55,62,20,'#e2f3ff') + S('M40 58 L54 40','#fff',4) + BOW(55,108,9,'#ff6f9a'),
+  P(GOLD,'M35 18 L40 2 L48 12 L55 -2 L62 12 L70 2 L75 18Z') + E(55,68,44,54,GOLD) + E(55,68,34,44,'#e6f6ff') + S('M38 78 L58 46','#fff',5),
+ ],
+ vanity: [
+  R(16,-22,14,22,4,'#cdb8f0') + C(23,-26,5,'#ff9fbe') + R(40,-14,22,14,4,'#fff') + R(108,-18,10,18,2,'#ff6f9a')
+   + R(0,0,140,14,6,'#fff') + R(8,14,124,56,6,'#ffc4d6') + R(16,22,50,40,5,'#ffdce7') + R(74,22,50,40,5,'#ffdce7') + C(41,42,4,'#fff') + C(99,42,4,'#fff')
+   + R(14,70,10,55,4,'#fff') + R(116,70,10,55,4,'#fff'),
+  R(54,-18,32,18,4,PINK) + HEART(70,-9,5,'#fff') + R(14,-20,12,20,5,'#bfe6ff') + FLOWER(114,-14,7,'#fff')
+   + R(0,0,140,14,6,'#fff') + P('#e3d4ff','M6 14 H134 L140 112 Q122 126 105 112 Q88 126 70 112 Q52 126 35 112 Q18 126 0 112Z') + BOW(70,30,10,'#b79be8'),
+  P('#fff6b5','M14 -40 H44 L50 -18 H8Z') + R(27,-18,4,18,1,'#fff')
+   + R(0,0,140,14,6,'#fff') + R(10,14,120,60,6,MINT) + rg(3).map(k => R(18+k*36,22,32,44,5,LMINT) + C(34+k*36,44,4,'#fff')).join('')
+   + P('#fff','M16 74 L22 125 L30 125 L28 74Z M124 74 L118 125 L110 125 L112 74Z'),
+ ],
+ chair: [
+  HEART(40,30,22,PINK) + HEART(40,30,12,LPINK) + R(10,62,8,38,3,'#fff') + R(62,62,8,38,3,'#fff') + E(40,62,36,12,LPINK),
+  R(12,60,8,40,3,'#fff') + R(60,60,8,40,3,'#fff') + P('#c3a8f5','M4 50 H76 L80 80 Q60 92 40 80 Q20 92 0 80Z') + E(40,50,38,14,'#e3d4ff') + C(40,47,5,'#fff'),
+  P('#fff','M14 64 V20 Q40 -8 66 20 V64Z') + P(MINT,'M22 60 V24 Q40 4 58 24 V60Z') + R(10,64,8,36,3,'#fff') + R(62,64,8,36,3,'#fff') + R(4,56,72,14,6,'#fff'),
+ ],
+ sofa: [
+  P(PINK,'M15 75 V35 Q15 10 45 10 H145 Q175 10 175 35 V75Z') + [55,95,135].map(x => D(x,40,4,'#fff')).join('') + R(20,106,10,18,3,'#fff') + R(160,106,10,18,3,'#fff')
+   + R(10,65,170,30,10,'#ffc4d6') + R(10,90,170,18,6,PINK) + R(0,45,30,60,14,PINK) + R(160,45,30,60,14,PINK) + HEART(62,62,12,'#fff'),
+  P('#c3a8f5','M15 80 V40 Q35 5 60 30 Q80 5 95 30 Q110 5 130 30 Q155 5 175 40 V80Z') + R(22,106,8,18,2,GOLD) + R(160,106,8,18,2,GOLD)
+   + R(10,68,170,40,12,'#e3d4ff') + C(14,70,20,'#c3a8f5') + C(176,70,20,'#c3a8f5') + BOW(95,58,10,'#fff'),
+  C(45,42,30,MINT) + C(95,30,36,MINT) + C(145,42,30,MINT) + R(22,100,14,22,6,'#fff') + R(154,100,14,22,6,'#fff') + R(8,56,174,50,24,'#ddf4ec') + STAR(130,62,14,'#fff6b5'),
+ ],
+ bed: [
+  R(8,0,12,200,4,'#fff') + R(225,0,12,200,4,'#fff') + P('#fff','M20 150 V82 Q122 30 225 82 V150Z') + HEART(122,98,14,PINK)
+   + R(14,122,217,34,10,'#fff') + E(72,122,32,14,'#fff') + E(172,122,32,14,'#fff') + P(PINK,'M14 136 H231 V172 Q122 188 14 172Z')
+   + [60,122,184].map(x => HEART(x,154,7,'#fff')).join('') + R(18,170,12,30,4,'#fff') + R(215,170,12,30,4,'#fff')
+   + FLIP(P(LPINK,'M2 14 Q34 70 22 150 L2 150Z'),245) + P('#ffb3cb','M0 0 H245 V20 Q223 40 201 20 Q179 40 157 20 Q135 40 113 20 Q91 40 69 20 Q47 40 25 20 Q12 34 0 20Z'),
+  HEART(122,88,52,'#c3a8f5') + HEART(122,86,36,LLAV) + R(10,132,225,48,10,'#b79be8') + R(14,118,217,30,10,'#fff') + E(76,116,30,13,'#fff') + E(168,116,30,13,'#fff')
+   + P(LAV,'M14 130 H231 V168 Q122 182 14 168Z') + rg(5).map(i => R(28+i*40,136,20,20,3,'#fff',0)).join('') + R(18,176,10,24,3,'#fff') + R(217,176,10,24,3,'#fff'),
+  P('#fff','M20 150 V62 Q20 40 42 40 H203 Q225 40 225 62 V150Z') + C(122,70,14,MINT) + R(14,118,217,38,10,'#fff') + E(72,118,32,13,LMINT) + E(172,118,32,13,LMINT)
+   + P(MINT,'M14 132 H231 V172 Q122 186 14 172Z') + rg(5).map(i => R(26+i*40,138,20,18,2,'#fff',0)).join('') + R(18,172,12,28,4,'#fff') + R(215,172,12,28,4,'#fff')
+   + C(205,114,13,'#c98a5e') + C(196,103,5,'#c98a5e') + C(214,103,5,'#c98a5e'),
+ ],
+ pet: [
+  S('M98 78 Q124 70 112 44','#6b4a5a',9) + S('M98 78 Q124 70 112 44','#fff',5) + E(70,68,34,26,'#fff') + C(62,40,26,'#fff')
+   + P('#fff','M42 30 L40 6 L58 20Z M82 30 L84 6 L66 20Z') + D(52,40,3.5,'#6b4a5a') + D(72,40,3.5,'#6b4a5a') + P0('#ff9fbe','M58 48 h8 l-4 4Z') + BOW(62,64,7,'#ff6f9a'),
+  E(52,18,8,22,'#fff') + E(72,18,8,22,'#fff') + E(52,18,3.5,14,LPINK,0) + E(72,18,3.5,14,LPINK,0) + C(94,72,9,'#fff') + E(62,72,32,22,'#fff') + C(62,46,22,'#fff')
+   + D(54,45,3,'#6b4a5a') + D(70,45,3,'#6b4a5a') + D(62,52,2.5,'#ff9fbe') + D(48,52,4,'#ffc4d6',.7) + D(76,52,4,'#ffc4d6',.7),
+  C(45,18,10,'#c98a5e') + C(85,18,10,'#c98a5e') + E(65,68,30,24,'#c98a5e') + C(65,38,25,'#c98a5e') + E(65,47,11,8,'#f2d1b0') + C(42,86,10,'#c98a5e') + C(88,86,10,'#c98a5e')
+   + D(56,34,3.5,'#3b2a2a') + D(74,34,3.5,'#3b2a2a') + D(65,45,3,'#3b2a2a') + BOW(65,62,8,'#e0445a'),
+ ],
+};
+const DECO_TABS = [['wall','🧱 벽지'],['floor','🟫 바닥'],['rug','🔵 러그'],['chand','💡 샹들리에'],['window','🪟 창문'],['curtain','🎀 커튼'],['frame','🖼️ 액자'],
+  ['wardrobe','🚪 옷장'],['mirror','🪞 거울'],['vanity','💄 화장대'],['chair','🪑 의자'],['sofa','🛋️ 소파'],['bed','🛏️ 침대'],['pet','🐱 반려동물']];
+const MUST = new Set(['wall','floor']);
+const ROOM_ORDER = ['wall','floor','rug','window','curtain','frame','wardrobe','mirror','vanity','bed','chair','chand','*','sofa','pet'];
+
+// ---------- princess avatar: soft-shaded 2D avatar in a 340x740 box (viewBox -20 -20), center line x=150 ----------
+const BOX = '-20 -20 340 740';
+const MIR = g => FLIP(g,300), PAIR = g => FLIP(g,0), RIGHT = g => `<g transform="translate(300 0) scale(-1 1)">${g}</g>`;
+const HAIR = ['#2b1d1a','#5a3a2a','#8a5a3c','#c08a55','#e8c27a','#f5e1b0','#d9c9c0','#f7b5c8','#ff6f9a','#9b7ad6','#7fb8ff','#c0392b'];
+const SKIN = ['#fde7dc','#f8d9c6','#f1c7a8','#e7b48e','#d69c74','#bf835c','#9c6644','#744a32'];
+const EYEC = ['#6b4430','#2e2226','#3f7fd0','#3f9a6a','#8a5ac6','#c0567e','#c79a3a','#4fb4d8'];
+const CLOTH = ['#ffd1e0','#e3d4ff','#c9ecdf','#fff3b0','#cfe8ff','#ffffff','#ffb3a7','#ff9fbe'];
+const BODY_W = [.9, 1, 1.15];
+const hexRGB = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const mix = (a,b,t) => '#' + hexRGB(a).map((v,i) => Math.round(v + (hexRGB(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const dark = (c,t=.4) => mix(c,'#3b1f2e',t), light = (c,t=.5) => mix(c,'#ffffff',t);
+const stops = list => list.map(([o,c,op=1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${op}"/>`).join('');
+const LG = (id, list) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops(list)}</linearGradient>`;
+const LGX = (id, list) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${stops(list)}</linearGradient>`;
+const RG = (id, list, cx=.5, cy=.5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r=".6">${stops(list)}</radialGradient>`;
+const PO = (f,op,d) => `<path fill="${f}" opacity="${op}" d="${d}"/>`;
+const PS = (f,line,d) => `<path fill="${f}" style="stroke:${line};stroke-width:1.2;stroke-linejoin:round" d="${d}"/>`;
+const ell = (cx,cy,rx,ry) => `M${cx-rx} ${cy} a${rx} ${ry} 0 1 0 ${2*rx} 0 a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
+// recolor outlined parts of color c: soft outline in a darker shade of c, optional gradient fill
+const tint = (str, c, fill = c) => str.split(`class="l" fill="${c}"`).join(`fill="${fill}" style="stroke:${dark(c,.35)};stroke-width:1.4;stroke-linejoin:round"`);
+const SPARK = pts => pts.map(([x,y,r=4]) => P0('#fff', `M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28}Z`)).join('');
+const SCALP = h => P(h,'M150 34 C92 34 94 110 102 150 L198 150 C206 110 208 34 150 34Z');
+// hair shapes were drawn for a smaller head; this maps them onto the avatar head
+const HAIRFIT = 'matrix(1.22 0 0 1.12 -33 .5)';
+
+// eyes: drawn for the left eye around (129,115), mirrored for the right
+const SCL = {almond:'M113 117 Q119 106 129 106 Q139 106 144 115 Q138 124 128 124 Q118 124 113 117Z',
+  round:'M114 116 Q115 104 129 104 Q143 104 144 116 Q142 127 129 127 Q116 127 114 116Z',
+  cat:'M113 119 Q118 108 130 106 Q141 105 145 111 Q140 122 128 123 Q117 123 113 119Z',
+  droop:'M113 114 Q120 106 130 106 Q140 107 144 117 Q137 124 127 123 Q117 121 113 114Z'};
+const LIDL = {almond:'M112 117 Q119 104.5 129 104.5 Q139 104.5 145 115', round:'M113 116 Q115 102.5 129 102.5 Q143 102.5 145 116',
+  cat:'M112 119 Q118 106.5 130 104.5 Q141 103.5 146.5 110', droop:'M112 114 Q120 104.5 130 104.5 Q140 105.5 145 117'};
+const INK = '#2f2226';
+const eye = (c, k, big = 0, extra = '') => { const ir = 'ir' + c.slice(1), r = big ? 10.5 : 9.2;
+  return P0('#fbfbfd', SCL[k]) + `<g clip-path="url(#sc-${k})">${C(129,115.5,r,`url(#${ir})`).replace('class="l" ','')}${D(129,115.5,r*.45,'#1b1216')}${PO('#000',.13,'M106 96 H152 V112 Q129 105 106 112Z')}</g>`
+    + D(132,112,big ? 2.8 : 2.1,'#fff') + D(126.2,118.6,1,'#fff',.85) + extra
+    + S(LIDL[k], INK, big ? 3 : 2.5) + S(big ? 'M113.5 113 l-5 -2.5 M115.5 109 l-4 -4 M119 106 l-2 -5' : 'M113.5 113.5 l-4 -2 M115.5 109.5 l-3 -3.5', INK, 1.3);
+};
+const lidLines = s => S('M116 104 Q129 96 143 103', dark(s,.22), 1.1) + S('M117 122 Q128 127 140 122', dark(s,.14), .9);
+const CLOSED = S('M113 116 Q129 108 145 116', INK, 2.6) + S('M114 115 l-4 1.5 M116.5 112.5 l-3.5 -2.5', INK, 1.3);
+const browC = h => mix(h,'#3a2622',.55);
+const AV = {
+ face: [() => ell(150,110,56,62), () => 'M94 100 C94 52 206 52 206 100 C206 140 178 174 150 176 C122 174 94 140 94 100Z',
+  () => 'M95 92 C95 52 205 52 205 92 L205 128 C205 158 178 174 150 174 C122 174 95 158 95 128Z',
+  () => 'M93 98 C93 50 207 50 207 98 C207 130 186 158 150 178 C114 158 93 130 93 98Z', () => ell(150,112,52,68), () => ell(150,112,60,60)],
+ bt: [() => '', () => '', () => ''],
+ hairB: [
+  h => P(h,'M150 30 C86 30 86 120 94 162 Q112 172 118 152 L182 152 Q188 172 206 162 C214 120 214 30 150 30Z'),
+  h => P(h,'M150 30 C84 30 82 140 84 300 Q112 314 124 290 C108 220 106 150 150 130 C194 150 192 220 176 290 Q188 314 216 300 C218 140 216 30 150 30Z'),
+  h => P(h,'M150 30 C80 30 76 130 82 200 Q68 240 86 270 Q72 305 96 330 Q122 334 124 306 C110 240 106 160 150 130 C194 160 190 240 176 306 Q178 334 204 330 Q228 305 214 270 Q232 240 218 200 C224 130 220 30 150 30Z'),
+  h => SCALP(h) + MIR(P(h,'M112 56 C68 66 60 170 76 250 Q80 300 98 320 Q110 312 104 290 C92 230 96 150 118 96Z') + BOW(110,60,6,'#ff6f9a')),
+  h => SCALP(h) + P(h,'M184 44 C250 40 262 160 236 280 Q226 300 218 286 C232 200 220 110 190 70Z') + BOW(188,46,7,'#ff6f9a'),
+  h => [[150,40],[112,48],[188,48],[96,80],[204,80],[90,115],[210,115],[92,150],[208,150],[98,185],[202,185],[108,215],[192,215]].map(([x,y]) => C(x,y,22,h)).join(''),
+  h => SCALP(h) + MIR(rg(7).map(k => E(106,150+k*24,12,13,h)).join('') + BOW(106,322,6,'#ff6f9a')),
+  h => MIR(C(110,40,20,h)) + SCALP(h) + MIR(BOW(124,30,5,'#ff6f9a')),
+  h => P(h,'M150 30 C82 30 80 150 80 470 Q114 488 126 460 C108 330 106 160 150 130 C194 160 192 330 174 460 Q186 488 220 470 C220 150 218 30 150 30Z'),
+ ],
+ bangs: [
+  h => P(h,'M100 94 C94 28 206 28 200 94 C200 82 196 74 188 74 L112 74 C104 74 100 82 100 94Z'),
+  h => P(h,'M100 94 C94 30 206 30 200 94 C186 70 170 74 160 56 C150 76 124 68 100 94Z'),
+  h => P(h,'M100 98 C92 28 208 28 200 98 C188 64 150 56 116 78 C110 82 104 88 100 98Z'),
+  h => P(h,'M100 106 C92 30 208 30 200 106 C192 76 172 62 150 58 C128 62 108 76 100 106Z') + MIR(P(h,'M101 100 Q94 150 104 196 Q114 184 112 150 Q110 120 112 92Z')),
+  h => P(h,'M100 92 C94 30 206 30 200 92 L190 76 L182 86 L172 72 L162 86 L150 70 L138 86 L128 72 L118 86 L110 76Z'),
+  h => [[150,46],[118,56],[182,56],[108,74],[132,52],[168,52],[192,74]].map(([x,y]) => C(x,y,16,h)).join(''),
+ ],
+ eyes: [c => MIR(eye(c,'almond')), c => MIR(eye(c,'round')), c => MIR(eye(c,'cat')), c => MIR(eye(c,'droop')),
+  c => MIR(eye(c,'round',1)), c => MIR(eye(c,'almond',0,SPARK([[127,114,2.6]]))), () => MIR(CLOSED), c => eye(c,'almond') + RIGHT(CLOSED)],
+ brow: [() => '', h => MIR(P0(browC(h),'M112 101 Q124 93 144 96 L144 99 Q125 97 113 103Z')), h => MIR(P0(browC(h),'M112 99 Q128 95 144 96 L144 100 Q128 99 112 102Z')),
+  h => MIR(P0(browC(h),'M111 101 Q124 91 145 95 L145 100 Q126 97 112 104Z')), h => MIR(P0(browC(h),'M114 102 Q126 88 144 94 L143 97 Q127 93 115 104Z'))],
+ nose: [
+  s => PO(dark(s,.25),.45,'M146 122 Q142 138 139 146 Q145 151 150 150 Q145 146 146 122Z') + MIR(E(144.5,148,2.3,1.4,dark(s,.45),0)) + PO('#fff',.3,ell(151,143,3,2.2)),
+  s => PO(dark(s,.25),.35,'M147 136 Q143 144 142 147 Q146 150 150 149Z') + MIR(E(146,147.5,1.8,1.1,dark(s,.45),0)),
+  s => PO(dark(s,.2),.35,ell(150,147,7.5,5)) + PO('#fff',.35,ell(150,144,4,2.6)) + MIR(E(145,149,2,1.2,dark(s,.45),0)),
+  s => PO(dark(s,.25),.5,'M147 118 Q143 140 140 148 Q146 150 152 149 Q146 146 147 118Z') + MIR(E(145,148.5,2,1.2,dark(s,.45),0)),
+  s => S('M146 145 Q150 149 154 145', dark(s,.35), 1.6)],
+ mouth: [
+  s => { const l = mix(s,'#d9506b',.55); return P0(dark(l,.2),'M136 158 Q143 153.5 150 155.5 Q157 153.5 164 158 Q150 160 136 158Z') + P0(l,'M136 158 Q150 160.5 164 158 Q159 168 150 168 Q141 168 136 158Z') + PO('#fff',.5,ell(146,162,3,1.3)); },
+  s => { const l = mix(s,'#d9506b',.55); return P0(l,'M134 157 Q150 166 166 157 Q160 167 150 168 Q140 167 134 157Z') + S('M134 157 Q150 164 166 157', dark(l,.3), 1.8) + PO('#fff',.45,ell(147,164,3,1.1)); },
+  s => { const l = mix(s,'#d9506b',.55); return P0('#7a2f3a','M134 156 Q150 158 166 156 Q162 173 150 173 Q138 173 134 156Z') + P0('#fff','M136 157 Q150 159 164 157 L163 161 Q150 163 137 161Z') + P0(light(l,.25),'M141 169 Q150 165 159 169 Q155 173 150 173 Q145 173 141 169Z'); },
+  s => { const l = mix(s,'#d9506b',.55); return E(150,161,5.5,6,l,0) + E(150,161.5,3,3.6,'#7a2f3a',0); },
+  s => { const l = mix(s,'#d9506b',.6); return P0(dark(l,.2),'M137 157 Q143 151 150 154 Q157 151 163 157 Q150 159 137 157Z') + P0(l,'M137 157 Q150 159.5 163 157 Q160 170 150 170 Q140 170 137 157Z') + PO('#fff',.55,ell(146,163,3.4,1.6)); },
+  s => S('M139 160 Q151 163 162 154', dark(mix(s,'#d9506b',.55),.25), 2.2)],
+ cheek: [() => '', () => MIR(E(116,140,15,9,'url(#blush)',0)), () => MIR(E(116,140,18,11,'url(#blush)',0) + E(116,140,10,6,'url(#blush)',0)),
+  () => MIR(E(116,140,14,8,'url(#blush)',0) + '<g fill="#a8705a" opacity=".7"><circle cx="111" cy="136" r="1.4"/><circle cx="117" cy="139" r="1.4"/><circle cx="112" cy="142" r="1.4"/><circle cx="121" cy="136" r="1.2"/></g>')],
+};
+// long hair styles get strands and a sheen down the back
+const STRANDS = {1:300, 2:320, 8:465};
+const AV_DEFAULT = {face:1, bt:1, hairB:1, bangs:3, hc:3, skin:1, eyes:0, ec:0, brow:1, nose:1, mouth:0, cheek:1, dc:0};
+const AV_PICK = [['face','🙂 얼굴형',AV.face.length],['bt','🧍 체형',BODY_W.length],['skin','🖐 피부',SKIN.length],['hairB','💇 머리 모양',AV.hairB.length],['bangs','💁 앞머리',AV.bangs.length],
+  ['hc','🎨 머리색',HAIR.length],['eyes','👀 눈',AV.eyes.length],['ec','🔵 눈 색',EYEC.length],['brow','〰️ 눈썹',AV.brow.length],['nose','👃 코',AV.nose.length],
+  ['mouth','👄 입',AV.mouth.length],['cheek','😊 볼',AV.cheek.length],['dc','👗 옷 색',CLOTH.length]];
+
+// ---------- princess items: [slot, label, anchor, layer, thumb box, scale or [sx, sy]] ----------
+const AT = {head:[150,50], ears:[150,128], neck:[150,212], wrist:[150,392], hand2:[86.5,412], feet:[150,678]};
+const ITEM_TABS = [['dress','👗 드레스','neck','body','-150 -10 300 510',[1.3,.98]],['crown','👑 왕관','head','top','-80 -85 160 110',.7],['band','🎀 머리띠','head','top','-95 -20 190 100',.68],
+  ['ear','💎 귀걸이','ears','top','-100 -10 200 60',.7],['neck','📿 목걸이','neck','top','-75 -25 150 110',.6],['wrist','✨ 팔찌','wrist','top','-80 -15 160 30',1],
+  ['bag','👜 가방','hand2','top','-75 -45 150 155',.65],['shoes','👠 구두','feet','top','-40 -8 80 46',1]];
+const onHead = t => t[2] === 'head' || t[2] === 'ears';
+const GOLDG = `<defs>${LG('gold',[[0,'#fff6b8'],[.5,'#f7c948'],[1,'#d8961c']])}${LG('silver',[[0,'#ffffff'],[.6,'#e3e9f2'],[1,'#b8c4d6']])}</defs>`;
+const BOD = f => P(f,'M-32 18 Q-16 6 0 20 Q16 6 32 18 L18 95 L-18 95Z');
+const GOWN_D = 'M-18 95 C-60 160 -118 330 -132 476 Q-66 498 0 486 Q66 498 132 476 C118 330 60 160 18 95Z';
+const TULLE = 'M-14 95 C-48 170 -98 330 -110 470 Q-55 486 0 476 Q55 486 110 470 C98 330 48 170 14 95Z';
+const RUFFLE = (y, f) => P(f, `M-134 ${y-16} ` + rg(12).map(() => 'q11.2 22 22.4 0').join(' ') + ` L134 ${y-16} Q0 ${y+2} -134 ${y-16}Z`);
+const PEARLW = rg(7).map(i => D(-15+i*5,95,2.3,'#fff')).join('');
+const CROWN = (f,g) => GOLDG + P(f,'M-58 12 L-68 -58 L-30 -22 L0 -74 L30 -22 L68 -58 L58 12Z') + C(0,-12,14,g) + C(-36,0,7,'#9fdcff') + C(36,0,7,'#9fdcff')
+  + [[-68,-58],[0,-74],[68,-58]].map(([x,y]) => C(x,y,7,'#fff')).join('') + SPARK([[-12,-28,7],[20,-2,5]]);
+const TIARA = (f,g) => GOLDG + P(f,'M-75 15 Q-60 -25 -38 -12 Q0 -95 38 -12 Q60 -25 75 15 Q0 -8 -75 15Z') + HEART(0,-32,15,g) + C(-40,0,6,'#ffb3cb') + C(40,0,6,'#ffb3cb') + SPARK([[0,-60,8]]);
+const BAND = (f,deco) => P(f,'M-86 66 C-78 -26 78 -26 86 66 L72 68 C66 -8 -66 -8 -72 68Z') + deco;
+const CHAIN = S('M-52 -2 Q0 62 52 -2','#d8961c',3);
+const CUFF = (f,deco='') => PAIR(`<g transform="translate(-63.5 0) rotate(3)">${E(0,0,9.5,4.5,f)}${deco}</g>`);
+const HEEL = f => `<g transform="translate(5 0)">` + P(f,'M-6 -2 L-16 -2 Q-22 14 -28 22 Q-30 30 -22 30 L-14 30 Q-12 24 -8 22 L-6 30 L-3 30 L-4 -2Z');
+const ART = {
+ dress: [
+  `<defs>${LG('gw0',[[0,'#ffe0ec'],[.45,'#ffa6c8'],[1,'#ff6f9f']])}${LG('gb0',[[0,'#ffb8d2'],[1,'#ff7fab']])}</defs>`
+   + P('url(#gw0)',GOWN_D) + PO('#fff',.3,TULLE) + RUFFLE(482,'#ffd1e3') + N('M-104 380 Q-52 412 0 386 Q52 412 104 380') + HEART(-52,402,6,'#fff') + HEART(52,402,6,'#fff') + HEART(0,388,7,'#fff')
+   + SPARK([[-70,250,6],[60,220,5],[-20,320,4],[90,330,6],[-95,430,5],[30,450,6],[-40,180,4],[20,140,3]])
+   + BOD('url(#gb0)') + PO('#fff',.75,'M-32 18 Q-16 6 0 20 Q16 6 32 18 L30 25 Q16 14 0 27 Q-16 14 -30 25Z') + PEARLW + BOW(0,95,9,'#ff6f9a'),
+  `<defs>${LG('gw1',[[0,'#f3ecff'],[1,'#c3a8f5']])}${LG('gw1b',[[0,'#e9ddff'],[1,'#b18ef0']])}</defs>`
+   + P('url(#gw1)','M-70 330 L-128 476 Q0 500 128 476 L70 330Z') + P('url(#gw1)','M-46 210 L-96 350 Q0 372 96 350 L46 210Z') + P('url(#gw1b)','M-18 95 L-62 230 Q0 248 62 230 L18 95Z')
+   + PO('#fff',.35,'M-12 95 L-40 230 Q0 240 40 230 L12 95Z') + PO('#fff',.3,'M-30 210 L-70 350 Q0 362 70 350 L30 210Z')
+   + [[-60,440],[60,440],[0,300],[-40,180],[40,180],[0,460],[-90,400],[90,400],[-50,300],[50,300]].map(([x,y]) => STAR(x,y,7,'#fff6b5')).join('') + SPARK([[-20,250,4],[30,390,5],[-70,370,4],[10,150,3]])
+   + BOD('#b79be8') + PO('#fff',.6,'M-32 18 Q-16 6 0 20 Q16 6 32 18 L30 25 Q16 14 0 27 Q-16 14 -30 25Z') + STAR(0,95,7,'#fff6b5'),
+  `<defs>${LG('gw2',[[0,'#fff6c2'],[.5,'#ffe27a'],[1,'#f5b93a']])}${LG('gb2',[[0,'#ffe98f'],[1,'#f5c542']])}</defs>`
+   + P('url(#gw2)',GOWN_D) + N('M-125 440 Q-90 410 -60 450 Q-30 410 0 455 Q30 410 60 450 Q90 410 125 440')
+   + [-92,-60,-28,28,60,92].map((x,i) => FLOWER(x, 446 - (i%2)*16, 9, i%2 ? '#ff9fbe' : '#fff', '#ffd34d')).join('') + PO('#fff',.25,TULLE)
+   + SPARK([[-60,260,5],[50,240,5],[-10,340,4],[80,360,5],[-90,380,4]])
+   + BOD('url(#gb2)') + P('#fff3b0','M-44 14 Q0 30 44 14 L46 26 Q0 44 -46 26Z') + PEARLW + FLOWER(0,96,7,'#fff')],
+ crown: [CROWN('url(#gold)','#ff6f9a'), TIARA('url(#silver)','#9b7ad6'), [-66,-22,22,66].map((x,i) => FLOWER(x, Math.abs(x)/3-12, 14, ['#ff9db3','#fff','#cdb8f0','#9fdcff'][i])).join('') + SPARK([[-44,-20,6],[44,-20,6]])],
+ band: [BAND('#ff6f9a', BOW(-48,8,16,'#ff9fbe')), BAND('#b79be8', FLOWER(-50,12,12,'#fff')), BAND('#fff', rg(7).map(i => { const a = Math.PI*(1.1+i*.13); return C((80*Math.cos(a)).toFixed(1), (62+70*Math.sin(a)).toFixed(1), 6, '#ffe9f1'); }).join(''))],
+ ear: [PAIR(C(-82,6,5,GOLD) + HEART(-82,26,9,'#ff6f9a')), PAIR(C(-82,6,5,GOLD) + C(-82,26,9,'#fff')), PAIR(C(-82,6,5,GOLD) + STAR(-82,28,13,'#ffd93d'))],
+ neck: [[-48,-32,-16,0,16,32,48].map(x => C(x, 30 - x*x/90, 10, '#fff')).join(''), CHAIN + HEART(0,42,20,'#ff6f9a') + SPARK([[6,36,6]]), CHAIN + P('#4fc3f7','M0 14 L28 42 L0 76 L-28 42Z') + SPARK([[-6,36,7]])],
+ wrist: [CUFF(GOLD), CUFF('#fff', C(-4,0,2.5,'#ffe9f1') + C(4,0,2.5,'#ffe9f1')), CUFF(PINK, HEART(0,8,3.5,'#ff6f9a'))],
+ bag: [BAG(PINK) + BOW(0,42,18,'#ff6f9a'), BAG('#cdb8f0') + STAR(0,52,26,'#fff'), N('M-20 10 C-30 -40 30 -40 20 10') + HEART(0,48,44,'#ff6f91')],
+ shoes: [PAIR(HEEL(PINK) + BOW(-12,2,3,'#ff6f9a') + '</g>'), PAIR(HEEL('#cfefff') + STAR(-19,22,3.5,'#fff') + '</g>'), PAIR(`<g transform="translate(5 0)">` + P('#cdb8f0','M-4 0 H-16 Q-26 18 -26 26 Q-26 31 -18 31 H-4Z') + '</g>')],
+};
+
+// ---------- a princess: either picked parts or the child's own drawing ----------
+// returns [behind the body, body (scaled by body type), head]; worn items slot in between
+function body(p) {
+  if (p.kind === 'draw') return {bw:1, back:'', body:`<image href="${p.img}" x="-20" y="-20" width="340" height="740"/>`, arms:'', head:''};
+  const a = {...AV_DEFAULT, ...p.a}, h = HAIR[a.hc], s = SKIN[a.skin], ec = EYEC[a.ec];
+  const hid = 'hg' + h.slice(1), sid = s.slice(1), line = dark(s,.28), len = STRANDS[a.hairB];
+  const hair = str => `<g transform="${HAIRFIT}">${tint(str, h, `url(#${hid})`)}</g>`;
+  const defs = `<defs>${LG(hid,[[0,light(h,.35)],[.4,h],[1,dark(h,.25)]])}${RG('sf'+sid,[[0,light(s,.22)],[.7,s],[1,dark(s,.12)]],.45,.38)}${LGX('sb'+sid,[[0,dark(s,.14)],[.4,light(s,.12)],[1,dark(s,.16)]])}
+    ${RG('ir'+ec.slice(1),[[0,light(ec,.35)],[.6,ec],[1,dark(ec,.45)]],.5,.6)}${Object.entries(SCL).map(([k,d]) => `<clipPath id="sc-${k}"><path d="${d}"/></clipPath>`).join('')}
+    <radialGradient id="blush"><stop offset="0" stop-color="#ff7f9f" stop-opacity=".45"/><stop offset="1" stop-color="#ff7f9f" stop-opacity="0"/></radialGradient></defs>`;
+  const sk = d => PS(`url(#sb${sid})`, line, d);
+  const strands = len ? `<g transform="${HAIRFIT}">${MIR(S(`M100 160 Q94 ${len*.7} 100 ${len-12}`, dark(h,.3), 1.6) + S(`M110 150 Q104 ${len*.6} 112 ${len-40}`, light(h,.4), 2.5))}</g>` : '';
+  const shade = dark(s,.3);
+  return {bw:BODY_W[a.bt],
+    back: defs + hair(AV.hairB[a.hairB](h)) + strands,
+    body: MIR(sk('M124 392 Q120 530 130 676 L146 676 Q150 530 150 392Z') + PS(s, line, ell(138,682,10,6)))
+      + sk('M136 160 L136 210 Q150 218 164 210 L164 160Z') + sk('M136 204 Q106 208 98 222 L96 236 L204 236 L202 222 Q194 208 164 204Z')
+      + PO(shade,.35,'M136 166 Q150 184 164 166 L164 188 Q150 196 136 188Z')
+      + PS(CLOTH[a.dc], dark(CLOTH[a.dc],.3), 'M104 220 Q150 210 196 220 L190 330 Q200 370 206 416 Q150 428 94 416 Q100 370 110 330Z')
+      + PO(dark(CLOTH[a.dc],.3),.15,'M104 220 L110 330 Q100 370 94 416 Q110 420 122 421 Q116 370 124 330 L118 222Z'),
+    arms: MIR(sk('M102 214 C88 216 84 230 84 248 L80 330 Q78 370 80 398 L93 398 Q96 370 98 332 L106 262Z') + PS(`url(#sf${sid})`, line, ell(86.5,410,9,13))),
+    head: MIR(PS(`url(#sf${sid})`, line, ell(94,118,9,15)) + PO(shade,.3,ell(95,119,4,8))) + PS(`url(#sf${sid})`, line, AV.face[a.face]())
+      + `<g opacity=".22" transform="translate(0 6)"><g transform="${HAIRFIT}">${AV.bangs[a.bangs](shade).replaceAll('class="l" ','')}</g></g>`
+      + AV.cheek[a.cheek]() + `<g transform="translate(150 116) scale(1.3) translate(-150 -116)">${MIR(lidLines(s)) + AV.eyes[a.eyes](ec)}</g>` + AV.nose[a.nose](s) + AV.mouth[a.mouth](s)
+      + hair(AV.bangs[a.bangs](h)) + `<g transform="${HAIRFIT}">${S('M114 58 Q150 38 186 58','#fff',6).replace('/>',' stroke-opacity=".35"/>')}</g>` + AV.brow[a.brow](h)};
+}
+const wornAt = (r, pick, bw = 1) => ITEM_TABS.filter(t => pick(t) && ART[t[0]][r.worn[t[0]]]).map(t => {
+  const [sx, sy] = Array.isArray(t[5]) ? t[5] : [t[5], t[5]];
+  return `<g transform="translate(${AT[t[2]]}) scale(${sx * (t[0] === 'dress' ? bw : 1)} ${sy})">${ART[t[0]][r.worn[t[0]]]}</g>`; }).join('');
+const charG = r => { const b = body(r.p), fat = `translate(150 0) scale(${b.bw} 1) translate(-150 0)`;
+  // avatar heads are drawn 1.2x bigger for the doll look; a drawing keeps its own size
+  const big = r.p.kind === 'draw' ? '' : 'translate(150 178) scale(1.2) translate(-150 -178)';
+  return `<g transform="${big}">${b.back}</g><g transform="${fat}">${b.body}${wornAt(r, t => t[3] === 'body')}${b.arms}</g>`
+    + `<g transform="${big}">${b.head}${wornAt(r, t => t[3] === 'top' && onHead(t))}</g>` + `<g transform="${fat}">${wornAt(r, t => t[3] === 'top' && !onHead(t))}</g>`; };
+const XMLNS = 'xmlns="http://www.w3.org/2000/svg"';
+const charSvg = r => `<svg ${XMLNS} viewBox="${BOX}">${charG(r)}</svg>`;
+// the inner svg clips patterns that run past the room's edges
+const roomSvg = r => `<svg ${XMLNS} viewBox="0 0 800 600"><svg width="800" height="600">` + ROOM_ORDER.map(k => k === '*'
+    ? (r.p ? `<svg data-s="princess" x="315" y="235" width="170" height="370" viewBox="${BOX}">${charG(r)}</svg>` : '')
+    : DECO[k][r.deco[k]] ? `<g data-s="${k}" transform="translate(${SLOT[k][0]} ${SLOT[k][1]})">${DECO[k][r.deco[k]]}</g>` : '').join('') + '</svg></svg>';
+const decoThumb = (k, art) => { const [,,w,h] = SLOT[k], pad = k === 'wall' || k === 'floor' ? 0 : 10;
+  return `<svg viewBox="${-pad} ${-pad - (pad ? 30 : 0)} ${w + 2*pad} ${h + 2*pad + (pad ? 30 : 0)}">${art}</svg>`; };
+
+// ---------- saved data ----------
+const KEY = 'princess-castle-v1';
+const newRoom = i => ({name:'', p:null, worn:{}, deco:{wall:i%3, floor:(i+1)%3, window:i%3}});
+let db = {me:'', rooms:[]};
+try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+db.rooms = rg(9).map(i => Object.assign(newRoom(i), db.rooms[i]));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch { return false; } };
+
+const jong = w => { const k = w.charCodeAt(w.length-1) - 0xac00; return k >= 0 && k < 11172 && k % 28 > 0; };
+const call = w => w + (jong(w) ? '아' : '야');
+const its = w => w + (jong(w) ? '이구나' : '구나');
+const pick = a => a[Math.random()*a.length|0];
+const speak = t => { if (!window.speechSynthesis) return; speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t.replace(/\p{Extended_Pictographic}/gu,'')); u.lang = 'ko-KR'; u.pitch = 1.4; u.rate = .95; speechSynthesis.speak(u); };
+
+const app = document.getElementById('app');
+const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const btn = (text, fn, cls='big') => el('button', {textContent:text, className:cls, onclick:fn});
+const show = (...kids) => app.replaceChildren(...kids);
+const say = t => { speak(t); return el('div', {className:'say', textContent:t}); };
+const cheer = (bubble, lines) => { bubble.textContent = pick(lines); speak(bubble.textContent); };
+
+// tabs on top, a tray of choices below; choices(key) gives [[thumb html, isOn, onTap], ...]
+function picker(list, choices) {
+  const tabs = el('div', {className:'tabs'}), tray = el('div', {className:'tray'});
+  const open = key => {
+    [...tabs.children].forEach(t => t.classList.toggle('on', t.value === key));
+    tray.replaceChildren(...choices(key).map(([html, on, tap]) => { const b = el('button', {innerHTML:html}); b.classList.toggle('on', on); b.onclick = () => { tap(); open(key); }; return b; }));
+  };
+  list.forEach(([key, label]) => tabs.append(el('button', {textContent:label, value:key, onclick:() => open(key)})));
+  open(list[0][0]);
+  return {tabs, tray, open};
+}
+
+function ask(question, emoji, done) {
+  const input = el('input', {placeholder:'여기에 이름', maxLength:12});
+  const ok = () => { const v = input.value.trim(); if (!v) return input.focus();
+    show(el('div', {className:'mid'}, say(`${v}? 이 이름 맞아?`),
+      el('div', {className:'row'}, btn('⭕ 좋아', () => done(v)), btn('🔄 다시', () => ask(question, emoji, done))))); };
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) ok(); };
+  const row = el('div', {className:'row'});
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) { const mic = btn('🎤 말하기', () => {
+      speechSynthesis?.cancel();
+      const r = new SR(); r.lang = 'ko-KR';
+      r.onresult = e => { input.value = e.results[0][0].transcript.replace(/[.?!]/g,'').slice(0,12); ok(); };
+      r.onerror = () => { mic.textContent = '🎤 안 들려. 써 줘'; };
+      r.onend = () => mic.classList.remove('on');
+      mic.classList.add('on'); try { r.start(); } catch {}
+    }); row.append(mic); }
+  row.append(btn('✔ 다 썼어', ok));
+  show(el('div', {className:'mid'}, el('div', {textContent:emoji, style:'font-size:90px'}), say(question), input, row));
+}
+
+function egg() {
+  show(el('div', {className:'mid'}, el('div', {className:'say', textContent:'알을 톡 눌러 봐!'}),
+    el('button', {className:'egg', textContent:'🥚', ariaLabel:'알 누르기', onclick:() =>
+      ask('안녕! 너는 이름이 뭐야?', '🐣', v => { db.me = v; save(); house(`${its(v)}! 여기는 ${v}의 공주 성이야. 빈 방에 공주를 만들어 줘!`); })})));
+}
+
+const ROOF = me => `<svg ${XMLNS} viewBox="0 0 900 190"><path class="l" fill="#ffb3cb" d="M20 190 L450 12 L880 190Z"/>
+  <path fill="#ff9fbe" d="M450 40 L820 190 H80Z"/>${rg(16).map(i => C(56+i*52.5,190,24,'#fff')).join('')}
+  ${HEART(450,78,20,'#ff6f9a')}<text x="450" y="160" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" stroke="#e05a88" stroke-width="2" paint-order="stroke">${me.replace(/[<&]/g,'')}의 공주 성</text></svg>`;
+
+function house(msg) {
+  const cells = db.rooms.map((r, i) => {
+    const b = el('button', {className:'cell', innerHTML:roomSvg(r), onclick:() => r.p ? room(i, pick([`${call(db.me)} 왔다! 오늘은 어떻게 꾸밀까?`, `어서 와, ${call(db.me)}! 내 방 예쁘지?`])) : create(i)});
+    b.append(r.p ? el('b', {textContent:r.name || '공주님'}) : el('div', {className:'plus'}, el('span', {textContent:'➕'}), '공주 만들기'));
+    return b; });
+  show(say(msg), el('div', {className:'house', innerHTML:ROOF(db.me)}, el('div', {className:'floors'}, ...cells)),
+    el('div', {className:'row'}, hold('⚙️ 부모님', () => settings())));
+}
+
+function create(i) {
+  const card = (icon, label, fn) => el('button', {onclick:fn}, el('span', {textContent:icon}), label);
+  show(say('어떻게 공주를 만들어 볼까?'), el('div', {className:'menu'},
+    card('🎨', '골라서 만들기', () => build(i)), card('✏️', '내가 직접 그리기', () => drawP(i))),
+    el('div', {className:'row'}, btn('🏰 성으로', () => house('어느 방에 가 볼까?'))));
+}
+
+function nameIt(i) {
+  const r = db.rooms[i];
+  if (r.name) return room(i, '짠! 나 달라졌지?');
+  ask(`${call(db.me)} 안녕! 내 이름을 지어 줘.`, '💝', v => { r.name = v; save(); room(i, `와, 나는 이제 ${its(v).replace(/구나$/,'야')}! 여기가 내 방이야. 같이 꾸며 볼래?`); });
+}
+
+function build(i) {
+  const r = db.rooms[i], editing = r.p?.kind === 'avatar', a = {...AV_DEFAULT, ...(editing ? r.p.a : {})};
+  const bubble = say(editing ? '어디를 바꿔 볼까?' : '얼굴, 머리, 눈을 골라서 나를 만들어 줘!');
+  const stage = el('div', {className:'stage'});
+  const paint = () => { stage.innerHTML = charSvg({p:{kind:'avatar', a}, worn:editing ? r.worn : {}}); };
+  const box = k => k === 'dc' || k === 'bt' ? BOX : k === 'hairB' || k === 'hc' ? '30 10 240 520' : '82 40 136 150';
+  const pk = picker(AV_PICK, key => rg(AV_PICK.find(x => x[0] === key)[2]).map(v => [
+    `<svg viewBox="${box(key)}">${charG({p:{kind:'avatar', a:{...a, [key]:v}}, worn:{}})}</svg>`, a[key] === v,
+    () => { a[key] = v; paint(); cheer(bubble, ['오, 좋아!','예쁘다!','히히, 이거 좋아.','마음에 들어!']); }]));
+  const dice = btn('🎲 아무거나', () => { AV_PICK.forEach(([k,,n]) => a[k] = Math.random()*n|0); paint(); pk.open(pk.tabs.querySelector('.on').value); cheer(bubble, ['짠! 새로운 나야!','우와, 이것도 귀엽다!']); });
+  const done = () => { r.p = {kind:'avatar', a}; save(); editing ? dress(i, '짠! 나 달라졌지?') : nameIt(i); };
+  paint();
+  show(bubble, stage, pk.tabs, pk.tray, el('div', {className:'row'},
+    btn(editing ? '↩️ 그만' : '🏰 성으로', () => editing ? dress(i, '그대로 둘게!') : house('어느 방에 가 볼까?')), dice, btn('✔ 다 만들었어', done)));
+}
+
+// drawing on a 510x1110 canvas = the princess box at 1.5x, so items land on the same anchors
+function drawP(i) {
+  const r = db.rooms[i], W = 510, H = 1110;
+  const cv = el('canvas', {width:W, height:H}), g = cv.getContext('2d');
+  const guide = `<svg ${XMLNS} viewBox="${BOX}" pointer-events="none"><g fill="none" stroke="#ffb3cb" stroke-width="3" stroke-dasharray="9 8">
+    <ellipse cx="150" cy="110" rx="56" ry="62"/><path d="M104 220 Q150 210 196 220 L190 330 Q200 370 206 416 Q150 428 94 416 Q100 370 110 330Z M98 222 Q84 300 86 400 M202 222 Q216 300 214 400 M138 420 V678 M162 420 V678"/></g>
+    <text x="150" y="12" text-anchor="middle" font-size="20" font-weight="700" fill="#ff9fbe">점선 안에 나를 그려 줘</text></svg>`;
+  const boxEl = el('div', {className:'drawbox', innerHTML:guide}); boxEl.prepend(cv);
+  const stage = el('div', {className:'stage'}, boxEl);
+  if (r.p?.kind === 'draw') { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, W, H); im.src = r.p.img; }
+  let col = '#ff6f9a', size = 14, erase = false, cur = null; const undo = [];
+  const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
+  const dot = (x0, y0, x1, y1) => { g.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+    g.strokeStyle = col; g.lineWidth = erase ? size * 2.2 : size; g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  cv.onpointerdown = e => { if (cur) return; try { cv.setPointerCapture(e.pointerId); } catch {}
+    undo.push(g.getImageData(0, 0, W, H)); if (undo.length > 15) undo.shift();
+    const [x, y] = at(e); cur = {id:e.pointerId, x, y}; dot(x, y, x + .1, y); };
+  cv.onpointermove = e => { if (cur?.id !== e.pointerId) return; const [x, y] = at(e); dot(cur.x, cur.y, x, y); cur.x = x; cur.y = y; };
+  cv.onpointerup = cv.onpointercancel = e => { if (cur?.id === e.pointerId) cur = null; };
+  const colors = ['#ff6f9a','#ff9f45','#ffd93d','#8bd450','#4fc3f7','#4a6cf7','#9b7ad6','#f7b5c8','#ffe8d8','#a0715e','#4b4046','#ffffff'];
+  const sw = el('div', {className:'row'}, ...colors.map(x => { const b = el('button', {className:'sw' + (x === col ? ' on' : ''), ariaLabel:'색 ' + x});
+    b.style.background = x; b.onclick = () => { col = x; tool(false); [...sw.children].forEach(n => n.classList.toggle('on', n === b)); }; return b; }));
+  const sizes = [['가늘게', 6], ['보통', 14], ['굵게', 28]].map(([t, n]) => { const b = btn(t, () => { size = n; sizes.forEach(x => x.classList.toggle('on', x === b)); }, 'tool'); b.classList.toggle('on', n === size); return b; });
+  const pen = btn('🖍️ 그리기', () => tool(false), 'tool'), eraser = btn('🧽 지우개', () => tool(true), 'tool');
+  const tool = e => { erase = e; pen.classList.toggle('on', !e); eraser.classList.toggle('on', e); };
+  tool(false);
+  const bubble = say('점선 안에 나를 그려 줘. 틀리면 지우개로 지우면 돼!');
+  const done = () => { const was = r.p; r.p = {kind:'draw', img:cv.toDataURL('image/png')};
+    if (!save()) { r.p = was; bubble.textContent = '저장 공간이 꽉 찼어요. 부모님 설정에서 공주를 정리해 주세요.'; return; }
+    was ? dress(i, '짠! 다시 그린 나야!') : nameIt(i); };
+  show(bubble, stage, sw, el('div', {className:'row'}, pen, eraser, ...sizes,
+    btn('↩️', () => { const d = undo.pop(); if (d) g.putImageData(d, 0, 0); }, 'tool'),
+    btn('🗑', () => { undo.push(g.getImageData(0, 0, W, H)); g.clearRect(0, 0, W, H); }, 'tool')),
+    el('div', {className:'row'}, btn(r.p ? '↩️ 그만' : '🏰 성으로', () => r.p ? dress(i, '그대로 둘게!') : house('어느 방에 가 볼까?')), btn('✔ 다 그렸어', done)));
+  const fit = stage.getBoundingClientRect(), k = Math.min(fit.width / 340, fit.height / 740);
+  boxEl.style.width = 340 * k + 'px'; boxEl.style.height = 740 * k + 'px';
+}
+
+function room(i, msg = '어떻게 꾸며 볼까?') {
+  const r = db.rooms[i], bubble = say(msg), stage = el('div', {className:'room'});
+  const paint = () => { stage.innerHTML = roomSvg(r); };
+  const pk = picker(DECO_TABS, key => [
+    ...(MUST.has(key) ? [] : [['🚫', r.deco[key] == null, () => { delete r.deco[key]; save(); paint(); }]]),
+    ...DECO[key].map((art, j) => [decoThumb(key, art), r.deco[key] === j, () => { r.deco[key] = j; save(); paint(); cheer(bubble, ['우와, 예뻐졌다!','내 방 최고야!','이거 마음에 들어!','반짝반짝 예쁘다!']); }])]);
+  stage.onclick = e => { const s = e.target.closest('[data-s]')?.dataset.s; if (s === 'princess') dress(i, '뭐 입어 볼까?'); else if (s) pk.open(s); };
+  paint();
+  show(bubble, stage, pk.tabs, pk.tray, el('div', {className:'row'},
+    btn('🏰 성으로', () => house(`${call(db.me)}, 어느 방에 가 볼까?`)),
+    r.p ? btn(`👸 ${r.name || '공주'} 꾸미기`, () => dress(i, '뭐 입어 볼까?')) : btn('➕ 공주 만들기', () => create(i)),
+    btn('📷 사진', () => photo(roomSvg(r), 1600, 1200, (r.name || '공주') + '의 방'))));
+}
+
+function dress(i, msg) {
+  const r = db.rooms[i], bubble = say(msg), stage = el('div', {className:'stage'});
+  const paint = () => { stage.innerHTML = charSvg(r); };
+  const pk = picker(ITEM_TABS, slot => { const t = ITEM_TABS.find(x => x[0] === slot);
+    return ART[slot].map((art, j) => [`<svg viewBox="${t[4]}">${art}</svg>`, r.worn[slot] === j, () => {
+      if (r.worn[slot] === j) delete r.worn[slot]; else { r.worn[slot] = j; cheer(bubble, ['우와, 예쁘다!','마음에 들어!','히히, 나 어때?','최고야!']); }
+      save(); paint(); }]); });
+  paint();
+  show(bubble, stage, pk.tabs, pk.tray, el('div', {className:'row'},
+    btn('🏠 내 방으로', () => room(i, pick(['내 방에 왔다!','방도 꾸며 볼까?']))),
+    btn('✏️ 얼굴 바꾸기', () => r.p.kind === 'draw' ? drawP(i) : build(i)),
+    btn('📷 사진', () => photo(charSvg(r), 680, 1480, r.name || '공주'))));
+}
+
+// opens only after a 3-second press, so a child tapping around never lands in settings
+function hold(text, fn) {
+  let t;
+  const b = el('button', {textContent:text, className:'hold', onclick:() => { b.textContent = '⚙️ 3초 꾹 눌러 주세요'; }});
+  b.onpointerdown = () => { clearTimeout(t); t = setTimeout(fn, 3000); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
+  b.oncontextmenu = e => e.preventDefault();
+  return b;
+}
+
+function sure(msg, yes) {
+  show(el('div', {className:'mid'}, say(msg), el('div', {className:'row'}, btn('🗑 네, 지워요', yes), btn('아니요', () => settings()))));
+}
+
+function settings(msg = '부모님 설정이에요.') {
+  const set = (label, pic, ...btns) => el('div', {className:'set'}, ...(pic ? [el('div', {innerHTML:pic})] : []), el('b', {textContent:label}), ...btns);
+  const rename = (q, put) => ask(q, '✏️', v => { put(v); save(); settings('이름을 바꿨어요.'); });
+  const small = (t, fn) => btn(t, fn, '');
+  const obj = n => n + (jong(n) ? '을' : '를');
+  show(say(msg), el('div', {className:'sets'},
+    set(`🧒 아이 이름: ${db.me}`, '', small('✏️ 이름', () => rename('아이 이름을 써 주세요.', v => db.me = v))),
+    ...db.rooms.map((r, i) => r.p ? set(`${i + 1}번 방: ${r.name || '이름 없음'}`, charSvg(r),
+      small('✏️ 이름', () => rename('새 이름을 써 주세요.', v => r.name = v)),
+      small('🗑 지우기', () => sure(`${obj(r.name || '이 공주')} 지울까요? 방 꾸민 건 남아요. 되돌릴 수 없어요.`, () => {
+        Object.assign(r, {name:'', p:null, worn:{}}); save(); settings('공주를 지웠어요.'); }))) : null).filter(Boolean),
+    set('🔄 처음부터 다시 (이름, 공주, 방 모두)', '', small('🗑 모두 지우기', () => sure('정말 모두 지울까요? 되돌릴 수 없어요.', () => {
+      localStorage.removeItem(KEY); location.reload(); })))),
+    el('div', {className:'row'}, btn('🏰 나가기', () => house('어느 방에 가 볼까?'))));
+}
+
+function photo(svg, w, h, name) {
+  const src = svg.replace(/^<svg([^>]*)>/, `<svg$1 width="${w}" height="${h}"><style>.l{stroke:#6b4a5a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}</style>`);
+  const img = new Image();
+  img.onload = () => {
+    const cv = el('canvas', {width:w, height:h}), g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0);
+    cv.toBlob(async b => {
+      const f = new File([b], name + '.png', {type:'image/png'});
+      if (navigator.canShare?.({files:[f]})) {
+        try { await navigator.share({files:[f]}); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      const a = el('a', {href:URL.createObjectURL(b), download:f.name}); a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+}
+
+// self-check: every part draws, and every room/item list has 3 designs for now
+console.assert(Object.values(AV).every(list => list.every(f => typeof f('#000') === 'string')), '아바타 부품 오류');
+console.assert(DECO_TABS.every(([k]) => DECO[k].length === 3 && SLOT[k]) && ITEM_TABS.every(([k]) => ART[k].length === 3), '꾸미기 개수 오류');
+console.assert(roomSvg({...newRoom(0), p:{kind:'avatar', a:{}}, worn:{dress:0, crown:0}}).includes('data-s="princess"'), '방 그리기 오류');
+console.assert(call('지우') === '지우야' && call('하준') === '하준아' && its('솜사탕') === '솜사탕이구나', '조사 처리 오류');
+if (db.me) house(`${call(db.me)} 안녕! 어느 방에 가 볼까?`); else egg();
+</script>
+</html>
