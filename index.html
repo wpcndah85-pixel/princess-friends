@@ -26,9 +26,10 @@ button.on{border-color:#ff6f91;background:#ffe3ea}
 .tray button{display:flex;align-items:center;justify-content:center;padding:0}
 .scene{position:relative;flex:1;min-height:0;width:100%;border-radius:26px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4%}
 .scene .bg{position:absolute;inset:0;width:100%;height:100%}
-.who{position:relative;height:70%;max-width:50%;aspect-ratio:380/510;transform-origin:50% 100%;animation:sway 2.4s ease-in-out infinite}
+.who{position:relative;height:70%;max-width:50%;aspect-ratio:380/530;transform-origin:50% 100%;animation:sway 2.4s ease-in-out infinite}
 .who + .who{margin-left:-3%}
 .who svg{width:100%;height:100%}
+.cottage .who{height:58%;align-self:center}
 .wedding .who{animation-name:breathe;animation-duration:3.2s}
 .who.hop{animation:hop .6s ease-in-out infinite!important}
 .who.spin{animation:spin 1.8s linear infinite!important}
@@ -44,9 +45,13 @@ button.on{border-color:#ff6f91;background:#ffe3ea}
 .fly{position:absolute;z-index:2;top:-60px;font-size:40px;pointer-events:none;animation:fall 3s linear forwards}
 @keyframes fall{to{top:105%;rotate:240deg}}
 @media (prefers-reduced-motion:reduce){.who,.npc,.twinkle,.fly{animation:none!important}}
+.menu{flex:1;min-height:0;width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:10px}
+@media (orientation:portrait){.menu{grid-template-columns:repeat(2,1fr)}}
+.menu button{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:clamp(17px,3vmin,28px);word-break:keep-all}
+.menu span{font-size:clamp(46px,13vmin,130px);line-height:1}
 .sw{width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #e5d9c4}
 .sw.on{box-shadow:0 0 0 4px #4a4038}
-.friends{flex:1;min-height:0;width:100%;max-width:1100px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.friends{flex:1;min-height:0;width:100%;max-width:1300px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (orientation:portrait){.friends{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
 .friends button{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;padding:6px}
 .friends svg{flex:1;min-height:0;width:100%}
@@ -183,6 +188,60 @@ const ART = {
  },
  face: { glasses: GLASS('#bfe9ff'), pinkglasses: GLASS('#ff9db3'), goldglasses: GLASS('#ffe066') },
 };
+const SUIT = (coat, deco) => P(coat,'M115 330 L112 402 L153 402 L160 345 L167 402 L208 402 L205 330Z')
+  + P(coat,'M122 230 L68 318 Q68 345 96 336 L140 275Z') + P(coat,'M198 230 L252 318 Q252 345 224 336 L180 275Z')
+  + P(coat,'M115 226 L103 345 Q160 362 217 345 L205 226Z') + P('#fff','M133 228 L160 305 L187 228Z') + deco
+  + C(82,334,21,'#ffe8d8') + C(238,334,21,'#ffe8d8');
+const TUX = (coat, tie, fl) => SUIT(coat, BOW(160,248,20,tie) + FLOWER(197,292,9,fl));
+const ROYAL = (coat, sash, gem) => SUIT(coat, P(sash,'M118 232 L206 338 L215 318 L138 228Z') + STAR(188,268,21,gem));
+const GUARD = (coat, gold) => SUIT(coat, [268,296,324].map(y => C(160,y,10,gold)).join('') + P(gold,'M98 228 Q122 205 146 228 L142 248 L104 248Z') + P(gold,'M174 228 Q198 205 222 228 L216 248 L178 248Z'));
+const CAPE = (f, deco='') => P(f,'M110 232 C20 290 5 370 18 418 Q90 440 160 420 Q230 440 302 418 C315 370 300 290 210 232Z') + deco;
+const HAT = (f, feather) => P(feather,'M35 -20 C60 -120 130 -120 135 -70 C105 -80 75 -55 58 -5Z') + P(f,'M-100 25 C-90 -75 90 -75 100 25 Q0 -5 -100 25Z');
+const SHOE = f => PAIR(P(f,'M-8 8 Q-55 0 -76 22 Q-84 46 -55 46 L-6 46Z'));
+const BOOT = f => PAIR(P(f,'M-7 -38 L-42 -38 L-42 16 L-72 18 Q-84 46 -52 46 L-7 46Z'));
+TABS.push(
+ ['suit','🤵 턱시도·예복','origin','body','45 195 230 225'],
+ ['pcrown','👑 왕관','head','top','-110 -125 260 185'],
+ ['cape','🦸 망토','origin','behind','0 205 320 240'],
+ ['pshoes','👞 구두','feet','top','-95 -55 190 115'],
+);
+Object.assign(ART, {
+ suit: {
+  tuxblack: TUX('#2f3045','#ff6f91','#ff9db3'), tuxwhite: TUX('#ffffff','#4a6cf7','#9fdcff'), tuxpink: TUX('#ffb6c6','#9b7ad6','#cdb8f0'), tuxsky: TUX('#9fdcff','#2f3045','#fff'),
+  royalblue: ROYAL('#4a6cf7','#ffd93d','#ffd93d'), royalred: ROYAL('#e0445a','#fff','#ffd93d'), royalpurple: ROYAL('#9b7ad6','#ff9db3','#fff'),
+  guardnavy: GUARD('#2b3a75','#ffd93d'), guardgreen: GUARD('#2f7d5c','#ffd93d'), guardgold: GUARD('#ffe066','#e0445a'),
+ },
+ pcrown: {
+  pgold: CROWN('#ffd93d','#e0445a'), psilver: CROWN('#dfe7ee','#4a6cf7'), pred: CROWN('#e0445a','#ffd93d'), pblue: CROWN('#4fc3f7','#fff'),
+  pstar: P('#ffd93d','M-72 15 Q0 -25 72 15 L72 -12 Q0 -52 -72 -12Z') + STAR(0,-72,48,'#ffe066'),
+  pcirclet: P('#dfe7ee','M-78 22 Q0 -22 78 22 L78 -2 Q0 -48 -78 -2Z') + C(0,-26,17,'#2f7d5c'),
+  phat: HAT('#2b3a75','#ff6f91'), phatred: HAT('#e0445a','#fff'),
+ },
+ cape: {
+  capered: CAPE('#e0445a'), capeblue: CAPE('#4a6cf7'), capepurple: CAPE('#9b7ad6'), capegreen: CAPE('#2f7d5c'),
+  capegold: CAPE('#ffe066', HEART(60,370,22,'#e0445a')+HEART(260,370,22,'#e0445a')),
+  capewhite: CAPE('#ffffff', C(58,335,12,'#4b4046')+C(52,392,12,'#4b4046')+C(262,335,12,'#4b4046')+C(268,392,12,'#4b4046')),
+  capenight: CAPE('#2b3a75', STAR(58,345,27,'#ffe066')+STAR(262,345,27,'#ffe066')+STAR(48,398,18,'#fff')+STAR(272,398,18,'#fff')),
+ },
+ pshoes: {
+  shoeblack: SHOE('#2b2326'), shoebrown: SHOE('#a0715e'), shoewhite: SHOE('#ffffff'), shoegold: SHOE('#ffd93d'),
+  shoeglass: SHOE('#cfefff') + STAR(-45,24,13,'#fff') + STAR(45,24,13,'#fff'),
+  bootbrown: BOOT('#7b5137'), bootred: BOOT('#e0445a'), bootblue: BOOT('#4a6cf7'),
+ },
+});
+const PRINCE_TABS = new Set(['suit','pcrown','cape','pshoes']);
+CHARS.push({id:'prince', at:{origin:[0,0], head:[160,62], feet:[160,398]},
+  back: P('#fff8ee','M115 330 L112 402 L153 402 L160 345 L167 402 L208 402 L205 330Z')
+   + P('#fff8ee','M122 230 L68 318 Q68 345 96 336 L140 275Z M198 230 L252 318 Q252 345 224 336 L180 275Z')
+   + P('#fff8ee','M115 226 L103 345 Q160 362 217 345 L205 226Z')
+   + C(82,334,21,'#ffe8d8') + C(238,334,21,'#ffe8d8'),
+  front: '<ellipse class="l f" cx="160" cy="150" rx="82" ry="84" fill="#ffe8d8"/>'
+   + P('#7b5137','M78 148 C50 10 270 10 242 148 C225 90 195 112 180 82 C160 118 125 90 112 118 C98 108 85 120 78 148Z')
+   + eye(127,158) + eye(193,158) + P('#ff7b8e','M128 202 Q160 212 192 202 Q182 234 160 234 Q138 234 128 202Z')});
+const PRINCE_DEFAULT = {
+  wedding: {suit:'tuxblack', pshoes:'shoeblack'},
+  ball: {suit:'royalblue', pcrown:'pgold', cape:'capered', pshoes:'shoeblack'},
+};
 const ITEMS = TABS.flatMap(([slot,,at,layer,box]) => Object.entries(ART[slot]).map(([id,art]) => ({id, slot, at, layer:layer, box, art})))
   .sort((a,b) => (b.slot==='veil') - (a.slot==='veil'));
 const thumb = i => `<svg viewBox="${i.box}" style="width:88%;height:88%;pointer-events:none"><style>.l{stroke:#4b4046;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}</style>${i.art}</svg>`;
@@ -190,8 +249,8 @@ const thumb = i => `<svg viewBox="${i.box}" style="width:88%;height:88%;pointer-
 const svgOf = (c,s) => {
   const worn = l => ITEMS.filter(i => i.layer===l && s.worn[i.slot]===i.id)
     .map(i => `<g data-p="${i.id}" transform="translate(${c.at[i.at]})">${i.art}</g>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -70 380 510"><style>.l{stroke:#4b4046;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}</style>
-  <g data-p="${c.id}">${c.back}</g>${worn('body')}<g data-p="${c.id}-front">${c.front}</g>${worn('top')}<g id="ink" pointer-events="none"></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -70 380 530"><style>.l{stroke:#4b4046;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}</style>
+  ${worn('behind')}<g data-p="${c.id}">${c.back}</g>${worn('body')}<g data-p="${c.id}-front">${c.front}</g>${worn('top')}<g id="ink" pointer-events="none"></g></svg>`;
 };
 
 const KEY = 'drawing-friends-v1';
@@ -214,8 +273,8 @@ let music = null;
 const show = (...kids) => { music?.close(); music = null; app.replaceChildren(...kids); };
 const say = t => { speak(t); return el('div', {className:'say', textContent:t}); };
 
-function stageOf(c) {
-  const s = db.friends[c.id], st = el('div', {className:'stage', innerHTML:svgOf(c,s)});
+function stageOf(c, s = db.friends[c.id]) {
+  const st = el('div', {className:'stage', innerHTML:svgOf(c,s)});
   st.querySelectorAll('[data-p]').forEach(g => g.querySelectorAll('.f').forEach((p,i) => {
     p.dataset.k = g.dataset.p + ':' + i;
     if (s.fills[p.dataset.k]) p.setAttribute('fill', s.fills[p.dataset.k]);
@@ -263,9 +322,18 @@ function home(msg) {
 }
 
 function meet(c) {
-  const s = db.friends[c.id];
-  if (s.name) return dress(c, pick([`${call(db.me)} 안녕! 나 ${s.name}! 기다리고 있었어.`, `${db.me} 왔다! 오늘은 무슨 옷 입혀 줄 거야?`, `${call(db.me)}, 보고 싶었어!`]));
-  ask(`${call(db.me)} 안녕! 내 이름은 뭐야? 네가 지어 줘.`, '💝', v => { s.name = v; save(); dress(c, `와, 나는 이제 ${its(v).replace(/구나$/,'야')}! 고마워 ${call(db.me)}!`); });
+  const s = db.friends[c.id], go = c.id === 'prince' ? dress : menu;
+  if (s.name) return go(c, pick([`${call(db.me)} 안녕! 나 ${s.name}! 오늘 뭐 하고 놀래?`, `${db.me} 왔다! 오늘은 뭐 하고 놀까?`, `${call(db.me)}, 보고 싶었어! 뭐 하고 놀래?`]));
+  ask(`${call(db.me)} 안녕! 내 이름은 뭐야? 네가 지어 줘.`, '💝', v => { s.name = v; save(); go(c, `와, 나는 이제 ${its(v).replace(/구나$/,'야')}! 고마워 ${call(db.me)}!` + (go === menu ? ' 오늘 뭐 하고 놀래?' : '')); });
+}
+
+function menu(c, msg = '오늘 뭐 하고 놀래?') {
+  db.last = c.id; save();
+  const card = (icon, label, fn) => { const b = el('button', {onclick:fn}, el('span', {textContent:icon}), label); return b; };
+  show(say(msg), el('div', {className:'menu'},
+    card('👗', '옷 입히기', () => dress(c, '뭐 입어 볼까?')),
+    ...Object.entries(SCENES).map(([kind, sc]) => card(sc.icon, sc.label, () => play(c, kind)))),
+    el('div', {className:'row'}, btn('🏠 친구들', () => home('누구랑 놀래?'))));
 }
 
 function dress(c, msg) {
@@ -309,20 +377,26 @@ function dress(c, msg) {
    });
    mark();
   };
-  TABS.forEach(([slot,label]) => tabs.append(el('button', {textContent:label, value:slot, onclick:() => fillTray(slot)})));
-  fillTray('dress');
+  const isPrince = c.id === 'prince', mine = TABS.filter(t => PRINCE_TABS.has(t[0]) === isPrince);
+  if (!isPrince) { db.last = c.id; save(); }
+  mine.forEach(([slot,label]) => tabs.append(el('button', {textContent:label, value:slot, onclick:() => fillTray(slot)})));
+  fillTray(mine[0][0]);
   const wrap = el('div', {className:'stage'}, stage);
   wrap.style.display = 'contents';
   wrap.ondragover = e => e.preventDefault();
   wrap.ondrop = e => { e.preventDefault(); const i = ITEMS.find(x => x.id === e.dataTransfer.getData('text/plain')); if (i) wear(i); };
   show(bubble, wrap, tabs, tray, el('div', {className:'row'},
     btn('🏠', () => home('누구랑 놀래?')), btn('🎨 색칠', () => color(c)),
-    btn('💒 결혼식', () => play(c, 'wedding')), btn('💃 무도회', () => play(c, 'ball'))));
+    isPrince ? btn('👸 공주님', () => meet(princess())) : btn('🤴 왕자님', () => meet(CHARS.find(x => x.id === 'prince'))),
+    btn('🎠 놀이', () => menu(isPrince ? princess() : c))));
 }
 
 // [MIDI note, beats]; both tunes are public domain (Wagner bridal chorus, Strauss Blue Danube)
 const TUNES = {
   wedding: [[67,1],[72,.75],[72,.25],[72,2],[67,1],[74,.75],[71,.25],[72,2],[67,1],[72,.75],[77,.25],[77,1],[76,.75],[74,.25],[72,1],[71,.75],[72,.25],[74,2],[0,1]],
+  garden: [[74,1],[67,.5],[69,.5],[71,.5],[72,.5],[74,1],[67,1],[67,1],[76,1],[72,.5],[74,.5],[76,.5],[78,.5],[79,1],[67,1],[67,1],[0,1]],
+  picnic: [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[0,1]],
+  cottage: [[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2],[0,1]],
   ball: [[62,1],[62,1],[66,1],[69,1],[69,2],[81,1],[81,2],[78,1],[78,2],[62,1],[62,1],[66,1],[69,1],[69,2],[81,1],[81,2],[79,1],[79,2],[0,2]],
 };
 function startMusic(kind) {
@@ -343,24 +417,8 @@ function startMusic(kind) {
   loop(); return ctx;
 }
 
-const prince = wed => {
-  const coat = wed ? '#2f3045' : '#4a6cf7', k = 'stroke="#4b4046" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"';
-  return `<svg viewBox="-30 -70 380 510"><g ${k}>
-  ${wed ? '' : '<path fill="#e0445a" d="M110 232 C40 300 30 370 45 405 L275 405 C290 370 280 300 210 232Z"/>'}
-  <path fill="${coat}" d="M115 330 L112 402 L153 402 L160 345 L167 402 L208 402 L205 330Z"/>
-  <path fill="#2b2326" d="M110 396 Q75 400 80 422 L155 422 L155 396Z M165 396 L165 422 L240 422 Q245 400 210 396Z"/>
-  <path fill="${coat}" d="M122 230 L68 318 Q68 345 96 336 L140 275Z M198 230 L252 318 Q252 345 224 336 L180 275Z"/>
-  <circle cx="82" cy="334" r="21" fill="#fff"/><circle cx="238" cy="334" r="21" fill="#fff"/>
-  <path fill="${coat}" d="M115 226 L103 345 Q160 362 217 345 L205 226Z"/>
-  <path fill="#fff" d="M133 228 L160 305 L187 228Z"/>
-  ${wed ? '<path fill="#ff6f91" d="M160 248 L128 230 L128 268Z M160 248 L192 230 L192 268Z"/><circle cx="160" cy="248" r="11" fill="#ff6f91"/><circle cx="197" cy="288" r="15" fill="#ff9db3"/><circle cx="197" cy="288" r="6" fill="#ffd93d"/>'
-        : '<path fill="#ffd93d" d="M118 232 L206 338 L215 318 L138 228Z"/><circle cx="188" cy="270" r="15" fill="#ffd93d"/>'}
-  <ellipse cx="160" cy="150" rx="82" ry="84" fill="#ffe8d8"/>
-  <path fill="#7b5137" d="M78 148 C50 10 270 10 242 148 C225 90 195 112 180 82 C160 118 125 90 112 118 C98 108 85 120 78 148Z"/>
-  ${wed ? '' : '<path fill="#ffd93d" d="M105 62 L96 -12 L134 25 L160 -30 L186 25 L224 -12 L215 62Z"/><circle cx="160" cy="34" r="13" fill="#e0445a"/>'}
-  </g><g class="face">${eye(127,158)}${eye(193,158)}<path ${k} fill="#ff7b8e" d="M128 202 Q160 212 192 202 Q182 234 160 234 Q138 234 128 202Z"/></g>
-  <style>.face .l{stroke:#4b4046;stroke-width:3.2}</style></svg>`;
-};
+const princess = () => CHARS.find(x => x.id === db.last) || CHARS[0];
+const wa = w => w + (jong(w) ? '이랑' : '랑');
 
 // background people: feet at (x,y), `look` shifts the eyes toward the bride
 const npc = (x, y, z, girl, color, hair, delay, look=0) => `<g transform="translate(${x} ${y}) scale(${z})"><g class="npc" style="animation-delay:-${delay}s"><g stroke="#4b4046" stroke-width="2.5" stroke-linejoin="round">
@@ -375,9 +433,37 @@ const npc = (x, y, z, girl, color, hair, delay, look=0) => `<g transform="transl
 const candles = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 -70 V0 M-95 45 Q0 120 95 45 M-60 20 Q0 70 60 20" fill="none" stroke="#d9a520" stroke-width="6"/>
   ${[-95,-60,0,60,95].map((d,i) => `<rect x="${d-6}" y="${[15,-10,-28,-10,15][i]}" width="12" height="32" fill="#fff8e1"/><ellipse class="twinkle" style="animation-delay:-${i*.37}s" cx="${d}" cy="${[0,-25,-43,-25,0][i]}" rx="10" ry="17" fill="#ffb627"/>`).join('')}</g>`;
 
-function backdrop(wed) {
+const svgBg = g => `<svg class="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${g}</svg>`;
+const sway = (x, y, size, t, d) => `<g transform="translate(${x} ${y})"><g class="npc" style="animation-delay:-${d}s"><text font-size="${size}" text-anchor="middle">${t}</text></g></g>`;
+const OUTDOOR = {
+  garden: () => `<rect width="800" height="600" fill="#cfeaff"/>
+    <g fill="#efe3ff" stroke="#9b7ad6" stroke-width="4"><path d="M255 330 V200 H545 V330Z M245 200 L285 110 L325 200Z M475 200 L515 110 L555 200Z M345 200 L400 75 L455 200Z"/></g>
+    <rect y="320" width="800" height="280" fill="#a9dd8c"/><path d="M360 320 H440 L640 600 H160Z" fill="#f6e7c1"/>
+    <path d="M175 520 V285 A225 215 0 0 1 625 285 V520" fill="none" stroke="#4f9a4a" stroke-width="42" stroke-linecap="round"/>
+    ${[...Array(15)].map((_,i) => { const a = Math.PI * (1 + i/14); return sway((400 + 225*Math.cos(a)).toFixed(0), (300 + 215*Math.sin(a)).toFixed(0), 46, i%3 ? '🌹' : '🌷', i*.3); }).join('')}
+    ${[[175,390],[175,470],[625,390],[625,470]].map(([x,y],i) => sway(x, y, 46, '🌹', i)).join('')}
+    ${sway(70,520,90,'🌳',.5)}${sway(735,520,90,'🌳',1.4)}${sway(255,250,42,'🦋',.9)}${sway(555,235,42,'🕊️',1.8)}${sway(400,215,38,'✨',.2)}`,
+  picnic: () => `<rect width="800" height="600" fill="#bfe6ff"/><circle class="twinkle" cx="530" cy="110" r="62" fill="#ffe066"/>
+    ${sway(265,130,90,'☁️',.3)}${sway(720,90,110,'☁️',1.6)}
+    <path d="M0 330 Q200 190 430 310 Q640 210 800 290 V600 H0Z" fill="#b9e58f"/><path d="M0 410 Q400 330 800 410 V600 H0Z" fill="#9ad673"/>
+    <path d="M170 455 H630 L720 595 H80Z" fill="#fff" stroke="#e0445a" stroke-width="6"/>
+    ${[0,1,2,3].map(r => [...Array(8)].map((_,i) => { if ((i+r)%2) return ''; const y = 455+r*35, L = k => (170 - k*22.5).toFixed(0), W = k => 460 + k*45, pt = (j,k) => (+L(k) + W(k)*j/8).toFixed(0)+' '+(455+k*35); return `<path fill="#ff8b98" d="M${pt(i,r)} L${pt(i+1,r)} L${pt(i+1,r+1)} L${pt(i,r+1)}Z"/>`; }).join('')).join('')}
+    ${[[40,470,'🌼'],[120,400,'🌷'],[225,365,'🌻'],[315,395,'🌼'],[485,390,'🌸'],[575,360,'🌻'],[690,405,'🌷'],[765,470,'🌼']].map(([x,y,t],i) => sway(x, y, 58, t, i*.4)).join('')}
+    ${sway(400,265,48,'🦋',.7)}${sway(300,215,40,'🐝',1.2)}${sway(510,245,46,'🦋',2)}`,
+  cottage: () => `<rect width="800" height="600" fill="#cde8c2"/>
+    ${[40,130,670,760].map((x,i) => sway(x, 330, 190, '🌲', i*.6)).join('')}
+    <rect y="330" width="800" height="270" fill="#8fc879"/>
+    <g stroke="#6b4632" stroke-width="5" stroke-linejoin="round"><path d="M215 385 V210 H585 V385Z" fill="#fff0d2"/><path d="M175 225 Q400 -10 625 225Z" fill="#e0445a"/>
+    <path d="M360 385 V300 A40 40 0 0 1 440 300 V385Z" fill="#a0715e"/>
+    ${[280,520].map(x => `<circle cx="${x}" cy="290" r="42" fill="#ffe066"/><path d="M${x-42} 290 H${x+42} M${x} 248 V332" fill="none"/>`).join('')}</g>
+    ${[[300,150,26],[400,100,32],[500,155,27],[245,200,17],[560,200,17]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}
+    ${[...Array(7)].map((_,i) => { const x = 232 + i*56, c = ['#ff6f91','#ff9f45','#ffd93d','#8bd450','#4fc3f7','#4a6cf7','#9b7ad6'][i]; return `<g fill="${c}" stroke="#6b4632" stroke-width="3"><rect x="${x-19}" y="513" width="38" height="42" rx="12"/><rect x="${x-25}" y="548" width="50" height="16" rx="6"/><path d="M${x-17} 564 V590 M${x+17} 564 V590"/></g>`; }).join('')}
+    ${[[60,500,'🍄',84],[160,450,'🍄',58],[640,450,'🍄',58],[740,500,'🍄',84],[220,385,'🐰',58],[580,385,'🐿️',58],[105,565,'🦌',110],[695,565,'🦔',84],[300,215,'🐦',40]].map(([x,y,t,z],i) => sway(x, y, z, t, i*.45)).join('')}`,
+};
+function backdrop(kind) {
+  if (OUTDOOR[kind]) return svgBg(OUTDOOR[kind]());
   let g;
-  if (wed) {
+  if (kind === 'wedding') {
     const glass = (x,w,h) => `<path d="M${x-w} 270 V${270-h} A${w} ${w} 0 0 1 ${x+w} ${270-h} V270Z" fill="#8fc7ff" stroke="#c99a2e" stroke-width="7"/><path d="M${x-w} ${270-h} H${x} V${270-h/2} H${x-w}Z" fill="#ff9db3"/><path d="M${x} ${270-h/2} H${x+w} V270 H${x}Z" fill="#ffe066"/><path d="M${x} ${270-h-w} V270 M${x-w} ${270-h/2} H${x+w} M${x-w} ${270-h} H${x+w}" stroke="#c99a2e" stroke-width="5"/>`;
     const col = x => `<rect x="${x-26}" y="40" width="52" height="370" fill="#fffaf0" stroke="#c99a2e" stroke-width="4"/><rect x="${x-40}" y="25" width="80" height="34" rx="10" fill="#e7bd55"/><rect x="${x-40}" y="385" width="80" height="34" rx="10" fill="#e7bd55"/>`;
     g = `<rect width="800" height="600" fill="#f3e6cc"/>${glass(400,95,150)}${glass(215,48,110)}${glass(585,48,110)}
@@ -402,35 +488,52 @@ function backdrop(wed) {
   g += [[250,1,'#9fdcff','#7b5137',0,4],[330,0,'#2f7d5c','#d9a520',1.3,2],[470,1,'#ff9db3','#4b4046',.7,-2],[550,0,'#8a2b4a','#7b5137',1.9,-4]]
     .map(([x,...r]) => npc(x, 318, .58, ...r)).join('')
     + `<rect x="200" y="272" width="400" height="58" rx="12" fill="#fffaf0" stroke="#c99a2e" stroke-width="5"/>${[0,1,2,3,4,5,6,7,8].map(i => `<rect x="${225+i*42}" y="286" width="14" height="32" rx="7" fill="#e7bd55"/>`).join('')}`;
-  return `<svg class="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${g}</svg>`;
+  return svgBg(g);
 }
 
+const SCENES = {
+  garden: {icon:'🌹', label:'왕자 공주 놀이', hello:(n, p) => `장미 정원에 왔어! 오늘은 ${wa(p)} 산책할 거야.`,
+    prince:{suit:'royalred', pcrown:'pgold', pshoes:'shoeblack'},
+    acts:[['🌹 장미 비', 'rain', ['🌹','🌸'], '장미 향기가 솔솔 나.'], ['🦋 나비야', 'rain', ['🦋'], '나비야, 이리 와!'], ['🐰 폴짝폴짝', 'hop', null, '폴짝! 폴짝!']]},
+  wedding: {icon:'💒', label:'결혼식', hello:(n, p) => `오늘은 ${wa(n)} ${p}의 결혼식이야! ${call(db.me)}, 와 줘서 고마워.`,
+    prince:PRINCE_DEFAULT.wedding,
+    acts:[['🎊 꽃가루', 'rain', ['🌸','🌷','💮'], '와아, 꽃비가 내려!'], ['💐 부케 던지기', 'rain', ['💐'], '부케 받아라!'], ['👏 축하해', 'hop', ['💖','💕'], '축하해! 축하해!']]},
+  ball: {icon:'💃', label:'무도회', hello:(n, p) => `무도회에 온 걸 환영해! 오늘은 ${wa(p)} 춤출 거야.`,
+    prince:PRINCE_DEFAULT.ball,
+    acts:[['🌀 빙글빙글', 'spin', null, '빙글빙글 돌아 볼까?'], ['🐰 폴짝폴짝', 'hop', null, '폴짝! 폴짝!'], ['🎵 살랑살랑', 'sway', null, '살랑살랑 춤추자.'], ['✨ 반짝', 'rain', ['✨','⭐','💎'], '반짝반짝 예쁘다!']]},
+  picnic: {icon:'🧺', label:'친구랑 소풍', friend:true, hello:(n, p) => `${call(db.me)}, 소풍 왔어! 내 단짝 ${p}도 같이 왔어.`,
+    acts:[['🍓 냠냠', 'rain', ['🍓','🍰','🥪','🧁'], '냠냠, 정말 맛있다!'], ['🫧 비눗방울', 'rain', ['🫧'], '후우, 비눗방울이야!'], ['🐰 폴짝폴짝', 'hop', null, '같이 뛰어 놀자!']]},
+  cottage: {icon:'🍄', label:'숲속 오두막', hello:(n, p) => `쉿, 숲속 오두막이야. ${wa(p)} 놀러 왔어. 의자가 몇 개인지 세어 볼래?`,
+    prince:{suit:'guardgreen', phat:'', pcrown:'phat', pshoes:'bootbrown'},
+    acts:[['🪑 세어 보자', 'say', null, '하나, 둘, 셋, 넷, 다섯, 여섯, 일곱! 의자가 일곱 개야.'], ['🍪 과자 먹자', 'rain', ['🍪','🍎','🥛'], '과자가 쏟아진다!'], ['🎵 노래하자', 'hop', ['🎵','🎶'], '랄랄라, 랄랄라!']]},
+};
+
 function play(c, kind) {
-  const wed = kind === 'wedding', s = db.friends[c.id], name = s.name;
-  const whos = [el('div', {className:'who'}), el('div', {className:'who', innerHTML:prince(wed)})];
+  const sc = SCENES[kind];
+  const others = CHARS.filter(x => x !== c && x.id !== 'prince');
+  const mate = sc.friend ? others.find(x => db.friends[x.id].name) || others[0] : CHARS.find(x => x.id === 'prince');
+  const ms = db.friends[mate.id], mname = ms.name || (sc.friend ? '친구' : '왕자님');
+  const whos = [el('div', {className:'who'}), el('div', {className:'who'})];
   whos[0].append(...stageOf(c).childNodes);
-  const scene = el('div', {className:'scene ' + kind, innerHTML:backdrop(wed)});
+  whos[1].append(...stageOf(mate, sc.friend || Object.keys(ms.worn).length ? ms : {...ms, worn:sc.prince}).childNodes);
+  const scene = el('div', {className:'scene ' + kind, innerHTML:backdrop(kind)});
   scene.append(...whos);
   const rain = chars => { for (let n = 0; n < 24; n++) {
     const f = el('span', {className:'fly', textContent:pick(chars)});
     f.style.left = Math.random()*95 + '%'; f.style.animationDelay = Math.random()*1.2 + 's';
     f.onanimationend = () => f.remove(); scene.append(f); } };
   const move = cls => whos.forEach(w => { w.classList.remove('hop','spin'); if (cls) w.classList.add(cls); });
-  const bubble = say(wed ? `오늘은 ${name}의 결혼식이야! ${call(db.me)}, 와 줘서 고마워.` : `무도회에 온 걸 환영해! ${call(db.me)}, 우리 같이 춤추자!`);
-  const talk = t => { bubble.textContent = t; speak(t); };
-  const acts = wed
-    ? [['🎊 꽃가루', () => { rain(['🌸','🌷','💮']); talk('와아, 꽃비가 내려!'); }],
-       ['💐 부케 던지기', () => { rain(['💐']); talk('부케 받아라!'); }],
-       ['👏 축하해', () => { move('hop'); rain(['💖','💕']); talk('축하해! 축하해!'); }]]
-    : [['🌀 빙글빙글', () => { move('spin'); talk('빙글빙글 돌아 볼까?'); }],
-       ['🐰 폴짝폴짝', () => { move('hop'); talk('폴짝! 폴짝!'); }],
-       ['🎵 살랑살랑', () => { move(); talk('살랑살랑 춤추자.'); }],
-       ['✨ 반짝', () => { rain(['✨','⭐','💎']); talk('반짝반짝 예쁘다!'); }]];
-  show(bubble, scene, el('div', {className:'row'},
-    ...acts.map(([t,f]) => btn(t, f)), btn('👗 옷 갈아입기', () => dress(c, '또 뭐 입어 볼까?'))));
+  const bubble = say(sc.hello(db.friends[c.id].name || '공주님', mname));
+  const act = ([label, kind, chars, line]) => btn(label, () => {
+    if (kind === 'hop' || kind === 'spin') move(kind); else if (kind === 'sway') move();
+    if (chars) rain(chars);
+    bubble.textContent = line; speak(line); });
+  const row = el('div', {className:'row'}, ...sc.acts.map(act),
+    btn('👗 옷 갈아입기', () => dress(c, '또 뭐 입어 볼까?')), btn('🎠 다른 놀이', () => menu(c)));
+  show(bubble, scene, row);
   music = startMusic(kind);
   const mute = btn('🔊', () => { if (music) { music.close(); music = null; mute.textContent = '🔇'; } else { music = startMusic(kind); mute.textContent = '🔊'; } });
-  app.lastElementChild.append(mute);
+  row.append(mute);
 }
 
 function color(c) {
@@ -466,11 +569,11 @@ function color(c) {
 
 function photo(svg, name) {
   const copy = svg.cloneNode(true);
-  copy.setAttribute('width', 1140); copy.setAttribute('height', 1530);
+  copy.setAttribute('width', 1140); copy.setAttribute('height', 1590);
   const img = new Image();
   img.onload = () => {
-    const cv = el('canvas', {width:1140, height:1530}), g = cv.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0,0,1140,1530); g.drawImage(img,0,0);
+    const cv = el('canvas', {width:1140, height:1590}), g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0,0,1140,1590); g.drawImage(img,0,0);
     cv.toBlob(async b => {
       const f = new File([b], (name || '친구') + '.png', {type:'image/png'});
       if (navigator.canShare?.({files:[f]})) {
