@@ -34,7 +34,7 @@ button.on{border-color:#ff6f9a;background:#ffe3ec}
 .cell b{position:absolute;left:4px;top:4px;background:#fff;border-radius:12px;padding:1px 8px;font-size:clamp(11px,2.1vmin,18px);white-space:nowrap;box-shadow:0 1px 0 #f6b7cc}
 .plus{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.6);font-weight:700;font-size:clamp(11px,2.3vmin,20px)}
 .plus span{font-size:clamp(22px,6vmin,54px);line-height:1.1}
-.menu{flex:1;min-height:0;width:100%;max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu{flex:1;min-height:0;width:100%;max-width:900px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:clamp(18px,3.2vmin,28px);word-break:keep-all;min-height:0}
 .menu span{font-size:clamp(50px,13vmin,120px);line-height:1}
 .tool{padding:4px 10px;min-height:46px;min-width:46px;font-weight:700;font-size:clamp(14px,2.4vmin,19px)}
@@ -44,9 +44,15 @@ button.on{border-color:#ff6f9a;background:#ffe3ec}
 .drawbox>*{position:absolute;inset:0;width:100%;height:100%}
 .drawbox canvas{touch-action:none}
 input{font:inherit;font-size:28px;text-align:center;border:3px solid #ffb6c6;border-radius:22px;padding:12px;width:min(420px,90%);background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
-.egg{font-size:min(48vmin,300px);border:0;background:none;box-shadow:none;animation:wob 1.6s infinite}
-@keyframes wob{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}90%{transform:rotate(-5deg)}}
-@media (prefers-reduced-motion:reduce){.egg{animation:none}}
+.gate{flex:1;min-height:0;width:100%;border:0;background:none;box-shadow:none;padding:0}
+.gate:active{transform:none}
+.gate svg{width:100%;height:100%;display:block}
+.leaf{transform-box:fill-box;transform-origin:left;transition:transform .9s ease-in-out}
+.open .leaf{transform:scaleX(.14)}
+.knock{transform-box:fill-box;transform-origin:center;animation:knock 1.4s infinite}
+.open .knock{display:none}
+@keyframes knock{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.knock{animation:none}.leaf{transition:none}}
 .sets{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:720px;display:flex;flex-direction:column;gap:8px;padding:2px}
 .set{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 2px 0 #f6b7cc}
 .set b{flex:1;font-size:clamp(17px,3vmin,22px);word-break:keep-all}
@@ -162,12 +168,77 @@ const AV = {
  cheek: [() => '', () => MIR(E(116,140,15,9,'url(#blush)',0)), () => MIR(E(116,140,18,11,'url(#blush)',0) + E(116,140,10,6,'url(#blush)',0)),
   () => MIR(E(116,140,14,8,'url(#blush)',0) + '<g fill="#a8705a" opacity=".7"><circle cx="111" cy="136" r="1.4"/><circle cx="117" cy="139" r="1.4"/><circle cx="112" cy="142" r="1.4"/><circle cx="121" cy="136" r="1.2"/></g>')],
 };
+// ---------- prince: same face and skeleton, short hair and a prince suit ----------
+const SUIT = ['#ffffff','#3d4e8a','#5b7fd1','#c8505a','#b79be8','#2f2a36'];
+// looks taken from fairy-tale prince pictures the user shared (mood only): fluffy swept hair, stand collar, gold epaulettes,
+// a ruffled jabot, two rows of gold buttons, belt and buckle, coat tails, light trousers, knee boots, an optional cape
+const CAPE = ['', '#d9536b', '#4f74c8', '#f4efe6', '#b79be8'];
+// hair strands: darker swept lines and one light sheen, so short hair reads as layered
+const HSTR = (h, ds) => ds.map(d => S(d, dark(h,.32), 1.8)).join('') + S(ds[1], light(h,.45), 3).replace('/>',' stroke-opacity=".6" transform="translate(2 6)"/>');
+const BOY = {
+ // short hair that stops above the ears (ears show), in the small-head coordinates HAIRFIT stretches: face x 101-199, ear top y 92
+ hairB: [
+  h => P(h,'M150 20 C94 18 88 60 95 90 L103 100 L107 84 L193 84 L197 100 L205 90 C212 60 206 18 150 20Z'),
+  h => P(h,'M150 16 C92 14 86 58 94 88 L99 82 L103 100 L108 84 L192 84 L197 100 L201 82 L206 88 C214 58 208 14 150 16Z'),
+  h => [[150,26],[122,30],[178,30],[104,50],[196,50],[100,72],[200,72]].map(([x,y]) => C(x,y,17,h)).join(''),
+  // down to the nape
+  h => P(h,'M150 18 C90 14 82 70 92 112 Q94 136 106 146 L114 124 L186 124 L194 146 Q206 136 208 112 C218 70 210 14 150 18Z'),
+  // low ponytail with a ribbon
+  h => P(h,'M194 94 Q232 116 224 160 Q220 184 206 194 Q208 150 184 116Z') + P(h,'M150 20 C94 18 88 60 95 90 L103 100 L107 84 L193 84 L197 100 L205 90 C212 60 206 18 150 20Z') + P('#5b7fd1','M204 112 L226 100 L222 124 L234 138 L208 130Z'),
+  // spiky all round
+  h => P(h,'M150 12 L130 4 L122 16 L102 12 L104 30 L86 34 L94 50 L82 64 L94 76 L88 92 L103 100 L108 84 L192 84 L197 100 L212 92 L206 76 L218 64 L206 50 L214 34 L196 30 L198 12 L178 16 L170 4Z'),
+ ],
+ bangs: [
+  // side part: the swoop covers the left forehead, the right forehead shows
+  h => P(h,'M97 90 C90 40 118 20 152 20 C188 20 210 42 204 86 C198 66 186 54 168 50 C176 60 176 70 170 78 C160 58 140 52 124 60 C110 68 102 78 97 90Z')
+     + HSTR(h, ['M104 76 Q120 52 150 46','M120 40 Q150 28 184 36','M176 56 Q194 64 200 80']),
+  // swept up and back with a quiff, the whole forehead shows
+  h => P(h,'M99 84 C94 36 124 12 158 14 C192 16 212 40 203 84 C196 64 182 52 164 48 C148 44 128 50 116 58 C108 64 102 72 99 84Z') + P(h,'M118 30 Q148 -2 200 20 Q172 16 152 30Z')
+     + HSTR(h, ['M108 66 Q126 44 156 40','M122 32 Q156 14 194 24','M170 48 Q192 56 200 76']),
+  // forward fringe with points down to the brows
+  h => P(h,'M98 92 C90 34 210 34 202 92 L196 78 L188 92 L178 72 L168 90 L156 70 L146 88 L134 70 L124 88 L114 74 L106 90Z') + HSTR(h, ['M120 50 Q150 40 180 50','M128 44 Q150 34 172 44']),
+  h => [[150,40],[124,46],[176,46],[108,64],[192,64],[137,36],[163,36]].map(([x,y]) => C(x,y,14,h)).join(''),
+  // middle part
+  h => P(h,'M150 22 C108 12 88 44 96 96 C106 92 120 84 132 66 C140 56 146 48 150 42 C154 48 160 56 168 66 C180 84 194 92 204 96 C212 44 192 12 150 22Z') + HSTR(h, ['M104 80 Q112 52 142 36','M112 62 Q124 44 144 32','M196 80 Q188 52 158 36']),
+  // soft waves across the forehead
+  h => P(h,'M97 92 C88 36 118 14 154 16 C192 16 212 42 203 90 Q200 72 190 64 Q182 78 170 62 Q160 78 148 62 Q138 80 124 68 Q114 86 97 92Z') + HSTR(h, ['M108 74 Q122 46 152 48','M122 40 Q152 26 184 38','M172 52 Q192 54 198 74']),
+  // windswept to one side
+  h => P(h,'M203 86 C212 40 190 14 152 14 L112 6 L120 18 L92 20 L104 32 L80 42 L96 52 L80 68 L96 74 L93 96 C114 90 142 80 164 52 C182 56 196 66 203 86Z') + HSTR(h, ['M98 74 Q124 70 152 44','M104 50 Q132 46 164 30','M172 46 Q192 54 199 74']),
+  // short crop
+  h => P(h,'M99 78 C94 32 122 16 150 16 C178 16 206 32 201 78 L194 58 Q150 42 106 58Z') + HSTR(h, ['M118 46 Q150 34 182 46','M128 34 Q150 24 172 34']),
+ ],
+ cape: a => { const c = CAPE[a.cape || 0]; return c ? PS(c, dark(c,.35), 'M98 212 Q150 200 202 212 L248 596 Q150 624 52 596Z') + PO(dark(c,.3),.18,'M150 208 L150 612 Q100 610 52 596Z') : ''; },
+ clothes: (a, s, sk, line) => { const c = SUIT[a.dc % SUIT.length], cl = dark(c,.35), gold = '#e9b949', gl = dark(gold,.3);
+  const pant = a.dc === 0 ? '#e6e2ee' : '#fbf8f2', vest = a.dc === 0 ? '#dfe6f7' : light(c,.75), boot = a.dc === 0 ? '#3d4e8a' : '#4a3438';
+  return {
+   body: MIR(PS(pant, dark(pant,.25), 'M118 398 Q115 500 124 598 L150 598 Q153 500 150 398Z')
+      + PS(boot, dark(boot,.35), 'M117 486 L150 486 L150 594 L153 610 Q136 616 113 612 Q112 600 119 592Z') + PS(gold, gl, 'M115 484 L152 484 L152 500 L116 500Z'))
+    + sk('M136 160 L136 210 Q150 218 164 210 L164 160Z')
+    // coat with tails that open over the trousers at the hips
+    + PS(c, cl, 'M100 218 Q150 206 200 218 L204 330 L216 474 Q198 480 182 466 L170 420 L130 420 L118 466 Q102 480 84 474 L96 330Z')
+    + PO(cl,.15,'M100 218 L96 330 L84 474 Q96 478 106 476 L110 330 L114 222Z')
+    + PS(vest, dark(vest,.2), 'M128 212 L172 212 L170 404 L130 404Z')
+    + [250, 282, 314, 346].map(y => E(140, y, 3.6, 3.6, gold, 0) + E(160, y, 3.6, 3.6, gold, 0)).join('')
+    + PS('#4a3a4e', '#2f2433', 'M106 392 L194 392 L194 406 L106 406Z') + PS(gold, gl, 'M141 389 L159 389 L159 409 L141 409Z')
+    + PS(c, cl, 'M130 198 L170 198 L172 214 L128 214Z') + S('M128 214 L172 214', gold, 2)
+    + P0('#ffffff','M140 210 Q150 220 160 210 L165 228 Q150 237 135 228Z M137 226 Q150 237 163 226 L160 248 Q150 255 140 248Z') + S('M138 228 Q150 236 162 228', '#d8d0dc', 1)
+    + PO('#fff',.95,ell(120,252,7,7)) + E(120,252,3,3,gold,0)
+    + MIR(PS(gold, gl, 'M90 214 Q106 200 126 210 L122 228 Q104 222 92 232Z') + rg(5).map(k => S(`M${93+k*6} 230 l-1 11`, gold, 2)).join('')),
+   arms: MIR(PS(c, cl, 'M104 212 C88 214 82 230 82 248 L78 330 Q76 366 78 384 L96 384 Q98 366 100 332 L108 262Z')
+      + PS(gold, gl, 'M77 378 L97 378 L97 388 L77 388Z') + PS('#ffffff', '#d8d0dc', 'M75 388 Q86 396 99 388 L99 398 Q86 405 75 398Z')
+      + PS(`url(#sf${s.slice(1)})`, line, ell(86.5,410,9,13))) };
+ },
+};
+const BOY_DEFAULT = {boy:1, face:0, bt:2, hairB:0, bangs:0, hc:2, skin:1, eyes:0, ec:0, brow:3, nose:1, mouth:5, cheek:1, dc:1, cape:1};
 // long hair styles get strands and a sheen down the back
 const STRANDS = {1:300, 2:320, 8:465};
 const AV_DEFAULT = {face:5, bt:1, hairB:1, bangs:3, hc:3, skin:1, eyes:1, ec:0, brow:2, nose:1, mouth:1, cheek:2, dc:0};
 const AV_PICK = [['face','🙂 얼굴형',AV.face.length],['bt','🧍 체형',BODY_W.length],['skin','🖐 피부',SKIN.length],['hairB','💇 머리 모양',AV.hairB.length],['bangs','💁 앞머리',AV.bangs.length],
   ['hc','🎨 머리색',HAIR.length],['eyes','👀 눈',AV.eyes.length],['ec','🔵 눈 색',EYEC.length],['brow','〰️ 눈썹',AV.brow.length],['nose','👃 코',AV.nose.length],
   ['mouth','👄 입',AV.mouth.length],['cheek','😊 볼',AV.cheek.length],['dc','👗 옷 색',CLOTH.length]];
+const BOY_PICK = [...AV_PICK.map(([k, t, n]) => k === 'dc' ? [k, '🤵 옷 색', SUIT.length] : [k, t, BOY[k]?.length || n]), ['cape','🧣 망토',CAPE.length]];
+// his suit already has the clothes, collar, cuffs and boots
+const BOY_ITEMS = ['crown','band','ear','bag'];
 
 // ---------- princess items: [slot, label, anchor, layer, thumb box, scale or [sx, sy]] ----------
 const AT = {head:[150,50], ears:[150,128], neck:[150,212], wrist:[150,392], hand2:[86.5,412], feet:[150,603]};
@@ -239,7 +310,8 @@ const BARE = new RegExp('<path[^>]*d="' + ell(137,603,11,6).replace(/[.*+?^${}()
 function body(p) {
   if (p.kind === 'draw') return {bw:1, back:'', body:`<image href="${p.img}" x="-20" y="-20" width="340" height="740"/>`, arms:'', head:''};
   const a = {...AV_DEFAULT, ...p.a}, h = HAIR[a.hc], s = SKIN[a.skin], ec = EYEC[a.ec];
-  const hid = 'hg' + h.slice(1), sid = s.slice(1), line = dark(s,.2), len = STRANDS[a.hairB];
+  const hid = 'hg' + h.slice(1), sid = s.slice(1), line = dark(s,.2), len = a.boy ? 0 : STRANDS[a.hairB];
+  const HB = a.boy ? BOY.hairB : AV.hairB, BG = a.boy ? BOY.bangs : AV.bangs;
   const hair = str => `<g transform="${HAIRFIT}">${tint(str, h, `url(#${hid})`)}</g>`;
   const defs = `<defs>${LG(hid,[[0,light(h,.35)],[.4,h],[1,dark(h,.25)]])}${RG('sf'+sid,[[0,light(s,.22)],[.7,s],[1,dark(s,.12)]],.45,.38)}${LGX('sb'+sid,[[0,dark(s,.14)],[.4,light(s,.12)],[1,dark(s,.16)]])}
     ${LG('ir'+ec.slice(1),[[0,dark(ec,.5)],[.45,ec],[1,light(ec,.5)]])}${Object.entries(SCL).map(([k,d]) => `<clipPath id="sc-${k}"><path d="${d}"/></clipPath>`).join('')}
@@ -247,8 +319,9 @@ function body(p) {
   const sk = d => PS(`url(#sb${sid})`, line, d);
   const strands = len ? `<g transform="${HAIRFIT}">${MIR(S(`M100 160 Q94 ${len*.7} 100 ${len-12}`, dark(h,.3), 1.6) + S(`M110 150 Q104 ${len*.6} 112 ${len-40}`, light(h,.4), 2.5))}</g>` : '';
   const shade = dark(s,.3);
-  return {bw:BODY_W[a.bt],
-    back: defs + hair(AV.hairB[a.hairB](h)) + strands,
+  const o = {bw:BODY_W[a.bt],
+    cape: a.boy ? BOY.cape(a) : '',
+    back: defs + hair(HB[a.hairB % HB.length](h)) + strands,
     body: MIR(sk('M120 392 Q117 500 127 598 L147 598 Q151 500 150 392Z') + PS(s, line, ell(137,603,11,6)))
       + sk('M136 160 L136 210 Q150 218 164 210 L164 160Z') + sk('M136 204 Q106 208 98 222 L96 236 L204 236 L202 222 Q194 208 164 204Z')
       + PO(shade,.35,'M136 166 Q150 184 164 166 L164 188 Q150 196 136 188Z')
@@ -256,9 +329,12 @@ function body(p) {
       + PO(dark(CLOTH[a.dc],.3),.15,'M104 220 L110 330 Q100 370 94 416 Q110 420 122 421 Q116 370 124 330 L118 222Z'),
     arms: MIR(sk('M104 212 C88 214 82 230 82 248 L78 330 Q76 370 78 398 L95 398 Q98 370 100 332 L108 262Z') + PS(`url(#sf${sid})`, line, ell(86.5,410,9,13))),
     head: MIR(PS(`url(#sf${sid})`, line, ell(94,118,9,15)) + PO(shade,.3,ell(95,119,4,8))) + PS(`url(#sf${sid})`, line, AV.face[a.face]())
-      + `<g opacity=".22" transform="translate(0 6)"><g transform="${HAIRFIT}">${AV.bangs[a.bangs](shade).replaceAll('class="l" ','')}</g></g>`
+      + `<g opacity=".22" transform="translate(0 6)"><g transform="${HAIRFIT}">${BG[a.bangs % BG.length](shade).replaceAll('class="l" ','')}</g></g>`
       + AV.cheek[a.cheek]() + `<g transform="translate(150 119) scale(1.12) translate(-150 -115)">${MIR(lidLines(s)) + AV.eyes[a.eyes](ec)}</g>` + AV.nose[a.nose](s) + AV.mouth[a.mouth](s)
-      + hair(AV.bangs[a.bangs](h)) + `<g transform="${HAIRFIT}">${S('M114 58 Q150 38 186 58','#fff',6).replace('/>',' stroke-opacity=".35"/>')}</g>` + `<g transform="translate(0 -5)">${AV.brow[a.brow](h)}</g>`};
+      + hair(BG[a.bangs % BG.length](h)) + (a.boy ? '' : `<g transform="${HAIRFIT}">${S('M114 58 Q150 38 186 58','#fff',6).replace('/>',' stroke-opacity=".35"/>')}</g>`) + `<g transform="translate(0 -5)">${AV.brow[a.brow](h)}</g>`};
+  // princes: prince suit, and no eyelash flicks at the eye corners
+  if (a.boy) Object.assign(o, BOY.clothes(a, s, sk, line), {head: o.head.replace(/<path d="M113\.5 113[^"]*"[^>]*\/>/g, '')});
+  return o;
 }
 const wornAt = (r, pick, bw = 1) => ITEM_TABS.filter(t => pick(t) && ART[t[0]][r.worn[t[0]]]).map(t => {
   const [sx, sy] = Array.isArray(t[5]) ? t[5] : [t[5], t[5]];
@@ -270,7 +346,8 @@ const charG = (r, fx = 1) => { const b = body(r.p), w = r.worn, fat = `translate
   const put = k => w[k] != null && w[k] < itemCount(k) ? WEAR[k](w[k]) : '';
   let bod = w.shoes != null && !draw ? b.body.replace(BARE, '') : b.body;
   if (w.dress != null && ART.dress[w.dress]) bod = bod.replace(UNDER, '');
-  const g = `<g transform="${big}">${b.back}</g><g transform="${fat}">${bod}${put('shoes')}${wornAt(r, t => t[0] === 'dress')}${b.arms}${put('neck')}${put('wrist')}${put('bag')}</g>`
+  // the cape hangs from the shoulders behind everything, at body scale
+  const g = `<g transform="${fat}">${b.cape || ''}</g><g transform="${big}">${b.back}</g><g transform="${fat}">${bod}${put('shoes')}${wornAt(r, t => t[0] === 'dress')}${b.arms}${put('neck')}${put('wrist')}${put('bag')}</g>`
     + `<g transform="${big}">${b.head}${put('crown')}${put('band')}${put('ear')}</g>`;
   return fx ? `<g filter="url(#stk)"><g filter="url(#wc)">${g}</g></g>` : g; };
 const XMLNS = 'xmlns="http://www.w3.org/2000/svg"';
@@ -357,11 +434,31 @@ function ask(question, emoji, done) {
   show(el('div', {className:'mid'}, el('div', {textContent:emoji, style:'font-size:90px'}), say(question), input, row));
 }
 
-function egg() {
-  show(el('div', {className:'mid'}, el('div', {className:'say', textContent:'알을 톡 눌러 봐!'}),
-    el('button', {className:'egg', textContent:'🥚', ariaLabel:'알 누르기', onclick:() =>
-      ask('안녕! 너는 이름이 뭐야?', '🐣', v => { db.me = v; save(); house(`${its(v)}! 여기는 ${v}의 공주 성이야. 빈 방에 공주를 만들어 줘!`); })})));
+// start screen: a pink dollhouse palace whose door opens when tapped
+const PALACE = () => { const ln = '#c9748f', roof = '#f58fb0', wall = '#ffe3ea', wall2 = '#ffd3df', gold = '#ecc25e', gl = '#b98a2c', glass = '#bfe4f5';
+  const win = (x,y,w=11,h=26) => PS('#fff',ln,`M${x-w-3} ${y+h} V${y} A${w+3} ${w+3} 0 0 1 ${x+w+3} ${y} V${y+h}Z`) + PS(glass,ln,`M${x-w} ${y+h-3} V${y} A${w} ${w} 0 0 1 ${x+w} ${y} V${y+h-3}Z`)
+    + S(`M${x} ${y-w} V${y+h-3} M${x-w} ${y+6} H${x+w}`,'#fff',2) + PS(gold,gl,`M${x-w-6} ${y+h} H${x+w+6} V${y+h+5} H${x-w-6}Z`);
+  const flag = (x,y,c) => S(`M${x} ${y} V${y-24}`,gl,2.5) + PS(c,ln,`M${x} ${y-24} Q${x+10} ${y-28} ${x+20} ${y-20} Q${x+10} ${y-16} ${x} ${y-12}Z`);
+  const trim = (x0,x1,y) => rg(Math.round((x1-x0)/12)).map(k => PS('#fff',ln,`M${x0+k*12} ${y} h12 a6 7 0 0 1 -12 0Z`)).join('');
+  const tower = (x,w,top,tip,c) => PS(`url(#pw)`,ln,`M${x-w} 352 V${top} H${x+w} V352Z`) + PS('url(#pr)',ln,`M${x-w-9} ${top} Q${x-5} ${top-30} ${x} ${tip} Q${x+5} ${top-30} ${x+w+9} ${top}Z`) + trim(x-w-6,x+w+6,top) + flag(x,tip+2,c);
+  const rose = (x,y,r,c) => C(x,y,r,c).replace('class="l" ','') + S(`M${x-r*.5} ${y} Q${x} ${y-r*.8} ${x+r*.5} ${y} Q${x} ${y+r*.6} ${x-r*.2} ${y}`,'#fff',1.2);
+  const bush = MIR([[-8,352,20],[18,346,22],[44,354,18],[72,358,14]].map(([x,y,r]) => D(x,y,r,'#a9d6a4')).join('') + [[-12,344],[4,356],[18,336],[30,352],[46,346],[70,354]].map(([x,y],k) => rose(x,y,6,k % 2 ? '#ff9dbb' : '#f7789c')).join(''));
+  const leaf = `<g class="leaf">${PS('#f9a3c0',ln,'M118 358 V294 A32 32 0 0 1 150 262 V358Z') + PS('#ffc6d8',ln,'M125 298 A25 25 0 0 1 144 272 V306 H125Z') + PS('#ffc6d8',ln,'M125 314 H144 V350 H125Z') + HEART(134.5,331,6,'#fff','')}</g>`;
+  return `<svg ${XMLNS} viewBox="-36 -34 372 424"><defs>${WC}${LG('pw',[[0,'#fff3f6'],[1,wall2]])}${LG('pr',[[0,'#ffb4cb'],[1,roof]])}<radialGradient id="pg"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffd98a"/></radialGradient></defs>
+  <g filter="url(#wc)">${MIR(D(-6,60,16,'#fff') + D(14,54,20,'#fff') + D(32,62,14,'#fff')) + E(150,372,186,26,'#cfe9c4',0)}
+   ${MIR(tower(30,24,186,104,'#b79be8') + win(30,220) + win(30,290)) + MIR(tower(88,20,130,52,'#8fc7ea') + win(88,160,9,24))}
+   ${PS('url(#pw)',ln,'M62 352 V196 H238 V352Z') + PS('url(#pw)',ln,'M112 200 V96 H188 V200Z') + PS('url(#pr)',ln,'M102 96 Q108 36 150 6 Q192 36 198 96Z') + trim(102,198,96) + flag(150,8,'#f7789c') + HEART(150,56,11,'#fff','')}
+   ${win(150,134,15,40) + PS('#fff',ln,'M110 184 H190 V190 H110Z') + rg(9).map(k => PS('#fff',ln,`M${114+k*9} 190 h4 v14 h-4Z`)).join('') + PS(gold,gl,'M106 204 H194 V210 H106Z') + trim(62,238,210)}
+   ${MIR(win(88,248,12,34)) + PS('#fff',ln,'M108 358 V294 A42 42 0 0 1 192 294 V358Z') + PS(gold,gl,'M113 358 V294 A37 37 0 0 1 187 294 V358Z')}
+   ${PS('#fff',ln,'M102 358 H198 V366 H102Z M92 366 H208 V375 H92Z M82 375 H218 V385 H82Z')}${bush}</g>
+  <path fill="url(#pg)" d="M118 358 V294 A32 32 0 0 1 182 294 V358Z"/>${leaf}<g transform="translate(300 0) scale(-1 1)">${leaf}</g>
+  <g class="knock">${HEART(150,318,9,gold,'') + D(147,315,2,'#fff',.9)}</g></svg>`; };
+
+function gate(next) {
+  const b = el('button', {className:'gate', innerHTML:PALACE(), ariaLabel:'문 열기', onclick:() => { if (b.classList.contains('open')) return; b.classList.add('open'); setTimeout(next, 1100); }});
+  show(el('div', {className:'say', textContent:'문을 터치해 봐. 문을 열어 봐!'}), b);
 }
+const hello = () => ask('안녕! 너는 이름이 뭐야?', '👑', v => { db.me = v; save(); house(`${its(v)}! 여기는 ${v}의 공주 성이야. 빈 방에 친구를 만들어 줘!`); });
 
 const ROOF = me => `<svg ${XMLNS} viewBox="0 0 900 190"><path class="l" fill="#ffb3cb" d="M20 190 L450 12 L880 190Z"/>
   <path fill="#ff9fbe" d="M450 40 L820 190 H80Z"/>${rg(16).map(i => C(56+i*52.5,190,24,'#fff')).join('')}
@@ -370,7 +467,7 @@ const ROOF = me => `<svg ${XMLNS} viewBox="0 0 900 190"><path class="l" fill="#f
 function house(msg) {
   const cells = db.rooms.map((r, i) => {
     const b = el('button', {className:'cell', innerHTML:roomSvg(r, 0), onclick:() => r.p ? room(i, pick([`${call(db.me)} 왔다! 오늘은 어떻게 꾸밀까?`, `어서 와, ${call(db.me)}! 내 방 예쁘지?`])) : create(i)});
-    b.append(r.p ? el('b', {textContent:r.name || '공주님'}) : el('div', {className:'plus'}, el('span', {textContent:'➕'}), '공주 만들기'));
+    b.append(r.p ? el('b', {textContent:r.name || '공주님'}) : el('div', {className:'plus'}, el('span', {textContent:'➕'}), '친구 만들기'));
     return b; });
   show(say(msg), el('div', {className:'house', innerHTML:ROOF(db.me)}, el('div', {className:'floors'}, ...cells)),
     el('div', {className:'row'}, hold('⚙️ 부모님', () => settings())));
@@ -378,8 +475,8 @@ function house(msg) {
 
 function create(i) {
   const card = (icon, label, fn) => el('button', {onclick:fn}, el('span', {textContent:icon}), label);
-  show(say('어떻게 공주를 만들어 볼까?'), el('div', {className:'menu'},
-    card('🎨', '골라서 만들기', () => build(i)), card('✏️', '내가 직접 그리기', () => drawP(i))),
+  show(say('누구를 만들어 볼까?'), el('div', {className:'menu'},
+    card('👸', '공주 만들기', () => build(i)), card('🤴', '왕자 만들기', () => build(i, 1)), card('✏️', '내가 직접 그리기', () => drawP(i))),
     el('div', {className:'row'}, btn('🏰 성으로', () => house('어느 방에 가 볼까?'))));
 }
 
@@ -389,16 +486,16 @@ function nameIt(i) {
   ask(`${call(db.me)} 안녕! 내 이름을 지어 줘.`, '💝', v => { r.name = v; save(); room(i, `와, 나는 이제 ${its(v).replace(/구나$/,'야')}! 여기가 내 방이야. 같이 꾸며 볼래?`); });
 }
 
-function build(i) {
-  const r = db.rooms[i], editing = r.p?.kind === 'avatar', a = {...AV_DEFAULT, ...(editing ? r.p.a : {})};
+function build(i, boy) {
+  const r = db.rooms[i], editing = r.p?.kind === 'avatar', a = {...(boy ? BOY_DEFAULT : AV_DEFAULT), ...(editing ? r.p.a : {})}, PICK = a.boy ? BOY_PICK : AV_PICK;
   const bubble = say(editing ? '어디를 바꿔 볼까?' : '얼굴, 머리, 눈을 골라서 나를 만들어 줘!');
   const stage = el('div', {className:'stage'});
   const paint = () => { stage.innerHTML = charSvg({p:{kind:'avatar', a}, worn:editing ? r.worn : {}}); };
-  const box = k => k === 'dc' || k === 'bt' ? BOX : k === 'hairB' || k === 'hc' ? '30 10 240 520' : '82 40 136 150';
-  const pk = picker(AV_PICK, key => rg(AV_PICK.find(x => x[0] === key)[2]).map(v => [
+  const box = k => k === 'dc' || k === 'bt' || k === 'cape' ? BOX : a.boy && ['hairB','bangs','hc'].includes(k) ? '30 -50 240 270' : k === 'hairB' || k === 'hc' ? '30 10 240 520' : '82 40 136 150';
+  const pk = picker(PICK, key => rg(PICK.find(x => x[0] === key)[2]).map(v => [
     `<svg viewBox="${box(key)}">${charG({p:{kind:'avatar', a:{...a, [key]:v}}, worn:{}}, 0)}</svg>`, a[key] === v,
     () => { a[key] = v; paint(); cheer(bubble, ['오, 좋아!','예쁘다!','히히, 이거 좋아.','마음에 들어!']); }]));
-  const dice = btn('🎲 아무거나', () => { AV_PICK.forEach(([k,,n]) => a[k] = Math.random()*n|0); paint(); pk.open(pk.tabs.querySelector('.on').value); cheer(bubble, ['짠! 새로운 나야!','우와, 이것도 귀엽다!']); });
+  const dice = btn('🎲 아무거나', () => { PICK.forEach(([k,,n]) => a[k] = Math.random()*n|0); paint(); pk.open(pk.tabs.querySelector('.on').value); cheer(bubble, ['짠! 새로운 나야!','우와, 이것도 귀엽다!']); });
   const done = () => { r.p = {kind:'avatar', a}; save(); editing ? dress(i, '짠! 나 달라졌지?') : nameIt(i); };
   paint();
   show(bubble, stage, pk.tabs, pk.tray, el('div', {className:'row'},
@@ -455,14 +552,14 @@ function room(i, msg = '어떻게 꾸며 볼까?') {
   paint();
   show(bubble, stage, pk.tabs, pk.tray, el('div', {className:'row'},
     btn('🏰 성으로', () => house(`${call(db.me)}, 어느 방에 가 볼까?`)),
-    r.p ? btn(`👸 ${r.name || '공주'} 꾸미기`, () => dress(i, '뭐 입어 볼까?')) : btn('➕ 공주 만들기', () => create(i)),
+    r.p ? btn(`${r.p.a?.boy ? '🤴' : '👸'} ${r.name || '공주'} 꾸미기`, () => dress(i, '뭐 입어 볼까?')) : btn('➕ 친구 만들기', () => create(i)),
     btn('📷 사진', () => photo(roomSvg(r), 1600, 1195, (r.name || '공주') + '의 방'))));
 }
 
 function dress(i, msg) {
   const r = db.rooms[i], bubble = say(msg), stage = el('div', {className:'stage'});
   const paint = () => { stage.innerHTML = charSvg(r); };
-  const pk = picker(ITEM_TABS, slot => {
+  const pk = picker(r.p.a?.boy ? ITEM_TABS.filter(t => BOY_ITEMS.includes(t[0])) : ITEM_TABS, slot => {
     return rg(itemCount(slot)).map(j => [itemPic(slot, j), r.worn[slot] === j, () => {
       if (r.worn[slot] === j) delete r.worn[slot]; else { r.worn[slot] = j; cheer(bubble, ['우와, 예쁘다!','마음에 들어!','히히, 나 어때?','최고야!']); }
       save(); paint(); }]); });
@@ -496,8 +593,8 @@ function settings(msg = '부모님 설정이에요.') {
     set(`🧒 아이 이름: ${db.me}`, '', small('✏️ 이름', () => rename('아이 이름을 써 주세요.', v => db.me = v))),
     ...db.rooms.map((r, i) => r.p ? set(`${i + 1}번 방: ${r.name || '이름 없음'}`, charSvg(r, 0),
       small('✏️ 이름', () => rename('새 이름을 써 주세요.', v => r.name = v)),
-      small('🗑 지우기', () => sure(`${obj(r.name || '이 공주')} 지울까요? 방 꾸민 건 남아요. 되돌릴 수 없어요.`, () => {
-        Object.assign(r, {name:'', p:null, worn:{}}); save(); settings('공주를 지웠어요.'); }))) : null).filter(Boolean),
+      small('🗑 지우기', () => sure(`${obj(r.name || '이 친구')} 지울까요? 방 꾸민 건 남아요. 되돌릴 수 없어요.`, () => {
+        Object.assign(r, {name:'', p:null, worn:{}}); save(); settings('지웠어요.'); }))) : null).filter(Boolean),
     set('🔄 처음부터 다시 (이름, 공주, 방 모두)', '', small('🗑 모두 지우기', () => sure('정말 모두 지울까요? 되돌릴 수 없어요.', () => {
       localStorage.removeItem(KEY); location.reload(); })))),
     el('div', {className:'row'}, btn('🏰 나가기', () => house('어느 방에 가 볼까?'))));
@@ -523,6 +620,7 @@ function photo(svg, w, h, name) {
 
 // self-check: every part draws, and every room/item list has 3 designs for now
 console.assert(Object.values(AV).every(list => list.every(f => typeof f('#000') === 'string')), '아바타 부품 오류');
+console.assert(BOY_PICK.every(([k,,n]) => rg(n).every(v => !/undefined|NaN/.test(charG({p:{kind:'avatar', a:{...BOY_DEFAULT, [k]:v}}, worn:{}}, 0)))), '왕자 부품 오류');
 console.assert(ITEM_TABS.every(([k]) => k === 'dress' || WEAR[k]) && KINDS.every(k => rg(3).every(j => typeof img(k + j) === 'string')), '꾸미기 개수 오류');
 console.assert(roomSvg({...newRoom(0), p:{kind:'avatar', a:{}}, worn:{dress:0, crown:0, shoes:1}}).includes('data-s="princess"'), '방 그리기 오류');
 console.assert((charG({p:{kind:'avatar', a:{}}, worn:{}}).match(UNDER) || []).length === 2 && !charG({p:{kind:'avatar', a:{}}, worn:{dress:0}}).match(UNDER), '드레스 속옷 오류');
@@ -531,6 +629,6 @@ console.assert(call('지우') === '지우야' && call('하준') === '하준아' 
 
 // read picture sizes first, so items and furniture keep their shape
 Promise.all([...RK.map(n => 'er_' + n), ...KINDS.flatMap(k => rg(3).map(j => k + j)), ...['crown','band','neck','wrist','bag','ear','shoes'].flatMap(k => rg(3).map(j => k + j)), ...rg(3).flatMap(j => [`ear${j}L`, `shoes${j}L`, `shoes${j}R`])].map(n => new Promise(ok => { const im = new Image(); im.onload = () => ok(IMSZ[n] = [im.naturalWidth, im.naturalHeight]); im.onerror = () => ok(); im.src = img(n); })))
-  .then(() => db.me ? house(`${call(db.me)} 안녕! 어느 방에 가 볼까?`) : egg());
+  .then(() => gate(() => db.me ? house(`${call(db.me)} 안녕! 어느 방에 가 볼까?`) : hello()));
 </script>
 </html>
