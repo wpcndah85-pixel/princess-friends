@@ -52,13 +52,16 @@ input{font:inherit;font-size:28px;text-align:center;border:3px solid #ffb6c6;bor
 .knock{transform-box:fill-box;transform-origin:center;animation:knock 1.4s infinite}
 .open .knock{display:none}
 @keyframes knock{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-@media (prefers-reduced-motion:reduce){.knock{animation:none}.leaf{transition:none}.petal{animation:none}.toss{animation-duration:.01s}}
+.dance>.dn{animation:dance 1.2s ease-in-out infinite alternate;will-change:transform}
+.dance>.dn.g{animation-direction:alternate-reverse}
+@keyframes dance{0%{transform:rotate(-5deg)}50%{transform:translateY(-3%) rotate(0)}100%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.knock{animation:none}.leaf{transition:none}.petal{animation:none}.toss{animation-duration:.01s}.dance>.dn{animation:none}}
 .wed{position:relative}
 .wed>svg{position:absolute;inset:0;width:100%;height:100%;filter:none}
 .petal{animation:fall var(--t) linear var(--w) infinite}
 @keyframes fall{0%{transform:translate(0,var(--a)) rotate(0)}50%{transform:translate(45px,calc((var(--a) + var(--b))/2)) rotate(200deg)}100%{transform:translate(0,var(--b)) rotate(400deg)}}
 .toss{transform-box:fill-box;transform-origin:center;animation:toss 1.5s ease-in-out forwards}
-@keyframes toss{50%{transform:translate(calc(var(--x)/2),-330px) rotate(300deg)}100%{transform:translate(var(--x),var(--y)) rotate(720deg) scale(.8)}}
+@keyframes toss{50%{transform:translate(calc(var(--x)/2),-330px) rotate(300deg)}100%{transform:translate(var(--x),var(--y)) rotate(720deg) scale(var(--s))}}
 .sets{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:720px;display:flex;flex-direction:column;gap:8px;padding:2px}
 .set{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 2px 0 #f6b7cc}
 .set b{flex:1;font-size:clamp(17px,3vmin,22px);word-break:keep-all}
@@ -392,18 +395,36 @@ const roomSvg = (r, fx = 1) => `<svg ${XMLNS} viewBox="0 0 1200 896">${fx ? `<de
 // ---------- wedding: bride and groom in the middle, up to 2 guests at the sides ----------
 const GUEST_X = [195, 985], HAND = [558, 655];   // guests' centres; the bride's hand that holds the bouquet
 const stand = (r, cx, foot, k, fx) => `<g data-s="${r.role}" transform="translate(${cx - 150 * k} ${foot - 611 * k}) scale(${k})">${charG(r, fx)}</g>`;
-function wedSvg(bride, groom, guests) {
-  const at = (n, x, y, w) => IM(n, x, y, w, hW(n, w));
-  return `<svg ${XMLNS} viewBox="0 0 1200 896"><defs>${STK}${WC}</defs>${IM('wed_hall', 600, 0, 1200, 896)}`
-    + guests.map((r, k) => stand({...r, role:'guest'}, GUEST_X[k], 800, .7, 1)).join('')
-    + stand({...groom, role:'groom', groom:1}, 735, 846, 1, 1)
-    + stand({...bride, role:'bride', bride:1, worn:bride.p.kind === 'draw' ? bride.worn : {shoes:0, ...bride.worn, dress:3}}, 488, 860, .97, 1)
-    + at('wed0', 1120, 556, 172) + '</svg>';
-}
+const isBoy = r => !!r.p.a?.boy;   // princes never wear the wedding dress, princesses never the prince crown
+// back to front; on screen each part is its own svg, so dancing moves finished pictures instead of redrawing the filters
+const wedParts = (bride, groom, guests) => [['', 0, 0, IM('wed_hall', 600, 0, 1200, 896)],
+  ...guests.map((r, k) => ['dn g', GUEST_X[k], 800, stand({...r, role:'guest'}, GUEST_X[k], 800, .7, 1)]),
+  ['dn g', 735, 846, stand({...groom, role:'groom', groom:isBoy(groom)}, 735, 846, 1, 1)],
+  ['dn', 488, 860, stand({...bride, role:'bride', bride:!isBoy(bride), worn:bride.p.kind === 'draw' || isBoy(bride) ? bride.worn : {shoes:0, ...bride.worn, dress:3}}, 488, 860, .97, 1)],
+  ['', 0, 0, IM('wed0', 1120, 556, 172, hW('wed0', 172))]];
+const wedSvg = (...who) => `<svg ${XMLNS} viewBox="0 0 1200 896"><defs>${STK}${WC}</defs>${wedParts(...who).map(p => p[3]).join('')}</svg>`;
 // petals and bouquet live in their own layer, so moving them never redraws the filtered characters
 const BOUQUET = () => `<g class="bq">${IM('wed1', HAND[0], HAND[1] - 88, 94, hW('wed1', 94))}</g>`;
 const PETALS = n => rg(n).map(i => { const y = (i * 271) % 880, t = 7 + i % 5;
   return `<g transform="translate(${(i * 173 + 40) % 1180} ${y})"><path class="petal" style="--a:${-y - 30}px;--b:${930 - y}px;--t:${t}s;--w:${-(i * 1.7 % t).toFixed(1)}s" fill="${['#ffb3cb','#ffd1e0','#f7a3bd','#e3d4ff'][i % 4]}" stroke="#e58aa8" stroke-width=".8" d="M0 -9 C9 -9 11 4 0 10 C-11 4 -9 -9 0 -9Z"/></g>`; }).join('');
+
+// a slice of the wedding cake, about 90 wide, centred on 0,0
+const SLICE = PS('#fffdf8','#d9a5b5','M-44 -14 L34 -34 Q48 -24 44 -8 L44 26 L-44 34Z') + PS('#ffe9c4','#d9a5b5','M-44 -4 L44 -8 V26 L-44 34Z') + S('M-43 14 L43 8','#ff9dbb',7) + S('M-44 -8 Q-30 2 -20 -8 Q-6 2 4 -9 Q18 0 28 -11 Q38 -4 44 -10','#fff',8) + PS('#ff7f9f','#d65b7d','M-6 -52 Q10 -60 16 -44 Q14 -28 2 -22 Q-12 -32 -6 -52Z') + PS('#a9d6a4','#6fa86c','M-8 -50 Q4 -60 16 -50 Q4 -46 -8 -50Z');
+
+// ---------- sound: a little waltz and soft plings, made in the browser ----------
+let AC;
+const bus = v => { AC ??= new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); const g = AC.createGain(); g.gain.value = v; g.connect(AC.destination); return g; };
+const note = (out, midi, at, len, vol) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
+  o.type = 'triangle'; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(out); o.start(t); o.stop(t + len); };
+const pling = (...ms) => { try { const b = bus(.12); ms.forEach((m, i) => note(b, m, i * .07, .5, 1)); } catch {} };
+// [bass note, chord, melody: one note per beat, 0 = hold]; one bar = 1.2 s = one sway
+const WALTZ = [[48,[64,67],[76,79,84]],[43,[62,65],[83,0,79]],[48,[64,67],[81,79,76]],[43,[62,65],[74,0,0]],[45,[60,64],[72,76,81]],[41,[60,65],[81,79,77]],[43,[59,65],[76,74,71]],[48,[64,67],[72,0,0]]];
+const DANCE_MS = WALTZ.length * 1200;
+const waltz = () => { try { const b = bus(.16);
+  WALTZ.forEach(([bass, ch, mel], i) => { note(b, bass, i * 1.2, 1.1, .9); [1, 2].forEach(k => ch.forEach(m => note(b, m, i * 1.2 + k * .4, .35, .3))); mel.forEach((m, k) => m && note(b, m, i * 1.2 + k * .4, mel[k + 1] === 0 ? 1.1 : .55, .8)); });
+  return () => b.disconnect(); } catch { return () => {}; } };
 
 // ---------- saved data ----------
 const KEY = 'princess-castle-v2';
@@ -504,30 +525,50 @@ function house(msg) {
 }
 
 function wedding() {
-  const all = db.rooms.filter(r => r.p), boy = r => r.p.a?.boy;
+  // shuffled, so everyone gets a turn; a princess is the bride and a prince the groom when there is one
+  const all = db.rooms.filter(r => r.p).map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]), girl = r => r.p.kind === 'avatar' && !isBoy(r);
   if (all.length < 2) return house('결혼식에는 신부랑 신랑이 필요해. 친구를 두 명 만들어 줘!');
-  let bride = all.find(r => !boy(r)) || all[0], groom = all.find(r => boy(r) && r !== bride) || all.find(r => r !== bride);
-  let guests = all.filter(r => r !== bride && r !== groom).slice(0, 2), busy = 0;
+  const bride = all.find(girl) || all.find(r => !isBoy(r)) || all[0], rest = all.filter(r => r !== bride);
+  const groom = rest.find(isBoy) || rest.find(r => !girl(r)) || rest[0], guests = rest.filter(r => r !== groom).slice(0, 2);
+  let busy = 0;
   const nm = r => r.name || '친구';
-  const bubble = say(`${and(nm(bride))} ${nm(groom)}의 결혼식이야. 축하해!`), stage = el('div', {className:'room wed'});
-  const front = () => `<svg ${XMLNS} viewBox="0 0 1200 896" pointer-events="none"><svg width="1200" height="896">${BOUQUET()}${PETALS(26)}</svg></svg>`;
-  const paint = () => { busy = 0; stage.innerHTML = wedSvg(bride, groom, guests) + front(); };
-  // picking someone who already has another part swaps the two
-  const cast = (key, r) => {
-    if (key === 'guest') guests = guests.includes(r) ? guests.filter(g => g !== r) : [...guests, r].slice(-2);
-    else { const old = key === 'bride' ? bride : groom, swap = x => x === r ? old : x;
-      [bride, groom] = key === 'bride' ? [r, swap(groom)] : [swap(bride), r]; guests = guests.map(swap).filter(g => g !== bride && g !== groom); }
-    paint(); cheer(bubble, key === 'guest' ? ['와, 축하하러 왔어!','다 같이 축하해!'] : [`${and(nm(bride))} ${nm(groom)}, 결혼 축하해!`]); };
-  const pk = picker([['bride','👰 신부'],['groom','🤵 신랑'],['guest','🎉 손님']], key => (key === 'guest' ? all.filter(r => r !== bride && r !== groom) : all)
-    .map(r => [charSvg(r, 0), key === 'guest' ? guests.includes(r) : r === (key === 'bride' ? bride : groom), () => cast(key, r)]));
+  const bubble = say(`${and(nm(bride))} ${nm(groom)}의 결혼식이야. 축하해! 그림을 톡톡 눌러 봐!`), stage = el('div', {className:'room wed'});
+  const lay = ([cls, x, y, svg]) => `<svg ${XMLNS} viewBox="0 0 1200 896" class="${cls}" data-x="${x}" data-y="${y}"><defs>${STK}${WC}</defs>${svg}</svg>`;
+  const clip = (cls, g) => `<svg class="${cls}" width="1200" height="896">${g}</svg>`;   // keeps petals inside the picture
+  stage.innerHTML = [...wedParts(bride, groom, guests), ['dn', 488, 860, BOUQUET()], ['', 0, 0, clip('', PETALS(26)) + clip('fx', '')]].map(lay).join('');
+  const fx = stage.querySelector('.fx');
+  // dance: everyone sways around their own feet while the waltz plays; pressing again stops it
+  let music = null, timer;
+  const still = () => { clearTimeout(timer); music?.(); music = null; stage.classList.remove('dance'); };
+  const dance = () => { if (music) { still(); return; }
+    const m = fx.ownerSVGElement.getCTM(); stage.querySelectorAll('.dn').forEach(s => { s.style.transformOrigin = `${m.a * s.dataset.x + m.e}px ${m.d * s.dataset.y + m.f}px`; });
+    stage.classList.add('dance'); cheer(bubble, ['다 같이 춤추자! 하나 둘 셋, 하나 둘 셋!']); music = waltz();
+    timer = setTimeout(() => { still(); if (stage.isConnected) cheer(bubble, ['정말 멋진 춤이었어!','와, 신나게 춤췄다!']); }, DANCE_MS); };
+  // moves a little drawing from one place to another inside the picture, then removes it
+  const fly = (svg, frames, ms) => { fx.insertAdjacentHTML('beforeend', `<g>${svg}</g>`); const g = fx.lastElementChild; g.animate(frames, {duration:ms, easing:'ease-out', fill:'both'}).onfinish = () => g.remove(); };
+  const pop = (x, y, n = 14, far = 150) => { if (fx.childElementCount > 120) return;   // shortcut: skips extra bursts while ~8 are flying, raise if old phones keep up
+    rg(n).forEach(i => { const a = i / n * 6.283 + Math.random() * .4, d = far * (.6 + Math.random() * .5), c = pick(['#ff8fb3','#ffc24b','#b79be8','#8fc7ea','#ff6f9a','#9ad6a0']), q = 9 + Math.random() * 6;
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+      fly(i % 2 ? HEART(0, 0, q, c, '') : rg(5).map(k => D(Math.cos(k * 1.257) * q * .7, Math.sin(k * 1.257) * q * .7, q * .55, c)).join('') + D(0, 0, q * .45, '#fff3b0'),
+        [{transform:`translate(${x}px,${y}px) scale(.2)`, opacity:1}, {transform:`translate(${px}px,${py}px) scale(1.2) rotate(120deg)`, opacity:1, offset:.6}, {transform:`translate(${px}px,${py + 70}px) scale(.8) rotate(200deg)`, opacity:0}], 1100); }); };
+  // cake: each cut sends one slice to the next person, the child last
+  const eaters = [...guests.map((r, k) => [nm(r), GUEST_X[k], 610, .9]), [nm(bride), 488, 600, 1.1], [nm(groom), 735, 590, 1.1], [db.me, 600, 520, 4]];
+  let turn = 0, cutting = 0;
+  const cut = () => { if (cutting) return; cutting = 1; setTimeout(() => cutting = 0, 1300);
+    const [n, x, y, k] = eaters[turn++ % eaters.length]; pop(1120, 620, 8, 80); pling(79, 84, 88);
+    fly(SLICE, [{transform:'translate(1120px,640px) scale(.3)', opacity:1}, {transform:`translate(${(1120 + x) / 2}px,${Math.min(y, 640) - 260}px) scale(${(k + 1) / 2})`, opacity:1, offset:.25}, {transform:`translate(${x}px,${y}px) scale(${k})`, opacity:1, offset:.45}, {transform:`translate(${x}px,${y}px) scale(${k})`, opacity:1, offset:.9}, {transform:`translate(${x}px,${y}px) scale(${k * .6})`, opacity:0}], 2800);
+    cheer(bubble, [`${who(n)} 케이크를 받았어! 냠냠!`]); };
+  stage.onclick = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(fx.ownerSVGElement.getScreenCTM().inverse());
+    if (p.x < 0 || p.x > 1200 || p.y < 0 || p.y > 896) return;
+    if (p.x > 1030 && p.y > 550 && p.y < 850) cut(); else { pop(p.x, p.y); pling(pick([72, 76, 79, 84, 88])); } };
   const toss = () => { if (busy) return; busy = 1;
-    const k = guests.length ? Math.random() * guests.length | 0 : -1, b = stage.querySelector('.bq'), [x, y] = k < 0 ? [735, 600] : [GUEST_X[k], 610];
+    // a guest catches it; with no guests it flies out of the picture to the child
+    const k = guests.length ? Math.random() * guests.length | 0 : -1, b = stage.querySelector('.bq'), [x, y, s] = k < 0 ? [600, 560, 4] : [GUEST_X[k], 610, .8];
+    b.style.setProperty('--s', s);
     b.style.setProperty('--x', x - HAND[0] + 'px'); b.style.setProperty('--y', y - HAND[1] + 'px'); b.classList.add('toss');
     bubble.textContent = '하나, 둘, 셋! 부케 받아라!'; speak(bubble.textContent);
-    b.onanimationend = () => { cheer(bubble, [`${who(nm(guests[k] || groom))} 부케를 받았어!`]); setTimeout(() => { if (b.isConnected) { b.classList.remove('toss'); busy = 0; } }, 2500); }; };
-  stage.onclick = e => { const s = e.target.closest('[data-s]')?.dataset.s; if (s) pk.open(s); };
-  paint();
-  show(bubble, stage, pk.tabs, pk.tray, el('div', {className:'row'}, btn('🏰 성으로', () => house('어느 방에 가 볼까?')), btn('💐 부케 던지기', toss),
+    b.onanimationend = () => { cheer(bubble, [`${who(k < 0 ? db.me : nm(guests[k]))} 부케를 받았어!`]); setTimeout(() => { if (b.isConnected) { b.classList.remove('toss'); busy = 0; } }, 2500); }; };
+  show(bubble, stage, el('div', {className:'row'}, btn('🏰 성으로', () => { still(); house('어느 방에 가 볼까?'); }), btn('💃 춤추기', dance), btn('🎂 케이크', cut), btn('💐 부케', toss),
     btn('📷 사진', () => photo(wedSvg(bride, groom, guests).replace('<g data-s', PETALS(26) + '<g data-s').replace('</svg>', BOUQUET() + '</svg>'), 1600, 1195, '결혼식'))));
 }
 
@@ -684,7 +725,9 @@ console.assert(roomSvg({...newRoom(0), p:{kind:'avatar', a:{}}, worn:{dress:0, c
 console.assert((charG({p:{kind:'avatar', a:{}}, worn:{}}).match(UNDER) || []).length === 2 && !charG({p:{kind:'avatar', a:{}}, worn:{dress:0}}).match(UNDER), '드레스 속옷 오류');
 console.assert(!charG({p:{kind:'avatar', a:{}}, worn:{shoes:0}}).match(BARE) && charG({p:{kind:'avatar', a:{}}, worn:{}}).match(BARE), '구두 맨발 오류');
 { const t = boy => ({name:'a', worn:{}, p:{kind:'avatar', a:boy ? BOY_DEFAULT : {}}}), w = wedSvg(t(), t(1), [t(), t(1)]);
-  console.assert(!/undefined|NaN/.test(w + BOUQUET() + PETALS(26)) && ['bride','groom','guest'].every(k => w.includes(`data-s="${k}"`)), '결혼식 그리기 오류'); }
+  console.assert(!/undefined|NaN/.test(w + BOUQUET() + PETALS(26)) && ['bride','groom','guest'].every(k => w.includes(`data-s="${k}"`)), '결혼식 그리기 오류');
+  const x = wedSvg(t(1), t(), []); console.assert(!x.includes(img('wed2')) && !x.includes(VEIL), '왕자 드레스 오류'); }
+console.assert(WALTZ.every(([, ch, m]) => ch.length === 2 && m.length === 3 && m[0]), '왈츠 박자 오류');
 console.assert(who('하준') === '하준이가' && and('지우') === '지우랑', '조사 처리 오류');
 console.assert(call('지우') === '지우야' && call('하준') === '하준아' && its('솜사탕') === '솜사탕이구나', '조사 처리 오류');
 
